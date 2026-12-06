@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { getStorageRoot } from "./runtime-paths";
 
-const STORAGE_ROOT = path.join(process.cwd(), "storage");
+const STORAGE_ROOT = getStorageRoot();
 const UPLOADS_ROOT = path.join(STORAGE_ROOT, "uploads");
 const SLIPS_ROOT = path.join(STORAGE_ROOT, "slips");
 
@@ -208,7 +209,7 @@ export function writeSeedAssets(): {
       "Mobile: +91 9876543210",
       "Status: ACKNOWLEDGEMENT GENERATED & SLIP READY",
       "Office: 45, Ground Floor, Wadala Station, BMC Market, Mumbai - 400031",
-      "Helpline: 7977738559 / 7021732804 | jantatelecom4128@gmail.com",
+      "Helpline: 7977738559 / 7021732804 / 7738372557 (Support) | jantatelecom4128@gmail.com",
     ]);
     fs.writeFileSync(slipFile, pdfBuf);
   }

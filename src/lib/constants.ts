@@ -11,6 +11,7 @@ export const JANTA_CONTACT = {
   address:
     "45, Ground Floor, Wadala Station, BMC Market, R A K Road, Wadala, Mumbai, Maharashtra, India - 400031",
   phones: ["7977738559", "7021732804"],
+  supportPhone: "7738372557",
   primaryWhatsapp: "917977738559",
   email: "jantatelecom4128@gmail.com",
 };

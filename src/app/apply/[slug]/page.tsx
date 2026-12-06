@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { CheckCircle2, FileCheck2, MessageCircle, ShieldCheck } from "lucide-react";
+import { CheckCircle2, FileCheck2, MessageCircle, QrCode, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { GenericServiceWizard } from "@/components/GenericServiceWizard";
@@ -81,7 +81,7 @@ export default async function ApplyModulePage({
                   <FileCheck2 className="h-4 w-4 text-[#0b6e3b]" />
                   Required Documents
                 </div>
-                <ul className="space-y-2 text-xs text-slate-700 font-medium">
+                <ul className="space-y-2 text-sm text-slate-700 font-medium">
                   {mod.requiredDocs.map((d) => (
                     <li key={d} className="flex items-start gap-2">
                       <CheckCircle2 className="h-4 w-4 text-[#0b6e3b] shrink-0 mt-0.5" />
@@ -91,10 +91,25 @@ export default async function ApplyModulePage({
                 </ul>
               </div>
 
-              <div className="rounded-3xl border border-emerald-200 bg-white p-5 shadow-xs space-y-2.5 text-xs">
+              <div className="rounded-3xl border border-emerald-200 bg-white p-5 shadow-xs space-y-2.5 text-sm sm:text-xs">
                 <div className="font-black text-sm text-[#084c27]">
                   Quick Portals
                 </div>
+                {mod.supportsQrVerification && (
+                  <Link
+                    href="/verify/JT-QR-NN-2026001"
+                    className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 font-bold text-amber-950 hover:bg-amber-100"
+                  >
+                    <QrCode className="h-4 w-4 shrink-0" />
+                    Preview QR Verification
+                  </Link>
+                )}
+                <Link
+                  href={`/services/${mod.slug}`}
+                  className="block rounded-xl border border-emerald-200 bg-white px-4 py-2.5 font-bold text-[#084c27] hover:bg-emerald-50"
+                >
+                  View Fees &amp; Service Details
+                </Link>
                 <Link
                   href="/track"
                   className="block rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 font-bold text-[#084c27]"

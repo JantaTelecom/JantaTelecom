@@ -509,7 +509,7 @@ export function AdminOrderDetailClient({ orderId }: { orderId: string }) {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               <button
                 type="button"
                 disabled={savingMeta}
@@ -562,7 +562,7 @@ export function AdminOrderDetailClient({ orderId }: { orderId: string }) {
               <span className="mt-2 text-xs font-bold text-slate-800">
                 {slipFile ? slipFile.name : "Choose Acknowledgement Slip PDF"}
               </span>
-              <span className="text-[11px] text-slate-500 mt-0.5">
+              <span className="text-xs text-slate-500 mt-0.5">
                 PDF format only (up to 10MB)
               </span>
               <input
@@ -616,17 +616,17 @@ export function AdminOrderDetailClient({ orderId }: { orderId: string }) {
                     className="rounded-xl border border-emerald-100 bg-[#f8fcfa] p-3 text-xs space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-[#084c27]">
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-[#084c27]">
                         {log.status}
                       </span>
-                      <span className="text-[11px] text-slate-500">
+                      <span className="text-xs text-slate-500">
                         {new Date(log.createdAt).toLocaleString("en-IN", {
                           dateStyle: "short",
                           timeStyle: "short",
                         })}
                       </span>
                     </div>
-                    <p className="whitespace-pre-line text-slate-700 text-[11px] leading-relaxed">
+                    <p className="whitespace-pre-line text-slate-700 text-xs leading-relaxed">
                       {log.messageText}
                     </p>
                     <a
@@ -659,7 +659,7 @@ function DetailItem({
 }) {
   return (
     <div className="rounded-xl bg-[#f8fcfa] border border-emerald-100 px-3.5 py-2.5">
-      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
         {label}
       </div>
       <div
@@ -689,7 +689,7 @@ function DocDownloadCard({
     <div className="rounded-2xl border border-emerald-100 bg-[#f8fcfa] p-3.5 flex flex-col justify-between gap-3">
       <div>
         <div className="text-xs font-extrabold text-slate-900">{title}</div>
-        <div className="text-[11px] text-slate-500 truncate mt-0.5">
+        <div className="text-xs text-slate-500 truncate mt-0.5">
           {filename}
         </div>
       </div>
@@ -698,14 +698,14 @@ function DocDownloadCard({
           href={`${baseHref}?inline=1`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#084c27] hover:bg-emerald-50"
+          className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#084c27] hover:bg-emerald-50"
         >
           <ExternalLink className="h-3 w-3" />
           View
         </a>
         <a
           href={baseHref}
-          className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-[#0e713c] px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#08522a]"
+          className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-[#0e713c] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#08522a]"
         >
           <Download className="h-3 w-3" />
           Download

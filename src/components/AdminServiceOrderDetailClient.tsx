@@ -264,7 +264,7 @@ export function AdminServiceOrderDetailClient({
                   key={k}
                   className="rounded-xl bg-[#f8fcfa] border border-emerald-100 px-3.5 py-2.5"
                 >
-                  <div className="text-[10px] font-bold uppercase text-slate-500">
+                  <div className="text-xs font-bold uppercase text-slate-500">
                     {k}
                   </div>
                   <div className="mt-0.5 font-bold text-slate-900">{v}</div>
@@ -291,7 +291,7 @@ export function AdminServiceOrderDetailClient({
                       <div className="text-xs font-extrabold text-slate-900">
                         {att.label}
                       </div>
-                      <div className="text-[11px] text-slate-500 truncate">
+                      <div className="text-xs text-slate-500 truncate">
                         {att.originalName}
                       </div>
                     </div>
@@ -300,13 +300,13 @@ export function AdminServiceOrderDetailClient({
                         href={`${href}?inline=1`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-white py-1.5 text-[11px] font-bold text-[#084c27]"
+                        className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-white py-1.5 text-xs font-bold text-[#084c27]"
                       >
                         <ExternalLink className="h-3 w-3" /> View
                       </a>
                       <a
                         href={href}
-                        className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-[#0b6e3b] py-1.5 text-[11px] font-bold text-white"
+                        className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-[#0b6e3b] py-1.5 text-xs font-bold text-white"
                       >
                         <Download className="h-3 w-3" /> Download
                       </a>
@@ -328,7 +328,7 @@ export function AdminServiceOrderDetailClient({
               Order Processing, Branch &amp; Staff
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Branch
@@ -364,7 +364,7 @@ export function AdminServiceOrderDetailClient({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Application Status
@@ -537,7 +537,7 @@ export function AdminServiceOrderDetailClient({
                 className="rounded-xl border border-emerald-100 bg-[#f8fcfa] p-3 text-xs space-y-1.5"
               >
                 <div className="font-bold text-[#084c27]">{log.status}</div>
-                <p className="whitespace-pre-line text-slate-600 text-[11px]">
+                <p className="whitespace-pre-line text-slate-600 text-xs">
                   {log.messageText}
                 </p>
                 <a

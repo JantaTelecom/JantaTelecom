@@ -12,58 +12,8 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
 import { JANTA_CONTACT } from "@/lib/constants";
-
-const REVIEWS = [
-  {
-    name: "Amit S.",
-    area: "Wadala East, Mumbai",
-    service: "Marriage Certificate",
-    initials: "AS",
-    quote:
-      "Smooth and hassle-free process. Got our marriage certificate on time. Highly recommended!",
-  },
-  {
-    name: "Priya M.",
-    area: "Matunga, Mumbai",
-    service: "Marriage Registration",
-    initials: "PM",
-    quote:
-      "Very helpful and professional team. They guided us at every step and verified all 4 witness documents beforehand.",
-  },
-  {
-    name: "Rahul K.",
-    area: "Dadar, Mumbai",
-    service: "PAN Card & Documentation",
-    initials: "RK",
-    quote:
-      "Reliable service and clear process. A great experience with Janta Telecom from document upload to slip download.",
-  },
-  {
-    name: "Sneha D.",
-    area: "Sion, Mumbai",
-    service: "PAN Correction Online",
-    initials: "SD",
-    quote:
-      "Uploaded my Aadhaar and signature online, got an Order ID right away, and received a WhatsApp alert as soon as the slip PDF was ready.",
-  },
-  {
-    name: "Imran K.",
-    area: "Chembur, Mumbai",
-    service: "New PAN Card",
-    initials: "IK",
-    quote:
-      "Very transparent pricing and quick verification. Downloaded my acknowledgement PDF directly from my customer account.",
-  },
-  {
-    name: "Kavita R.",
-    area: "Kurla, Mumbai",
-    service: "Marriage Certificate (2010–2017)",
-    initials: "KR",
-    quote:
-      "Everything at the Wadala office was organized clearly. Saved us multiple trips to the registrar office.",
-  },
-];
 
 export default function TestimonialsPage() {
   return (
@@ -251,55 +201,7 @@ export default function TestimonialsPage() {
             <div className="h-px flex-1 bg-emerald-200" />
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {REVIEWS.map((r) => (
-              <div
-                key={r.name}
-                className="rounded-2xl border border-emerald-200/80 bg-white p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between space-y-4"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-sm font-black text-[#084c27] border border-emerald-200 shrink-0">
-                        {r.initials}
-                      </div>
-                      <div>
-                        <div className="font-extrabold text-base text-slate-900">
-                          {r.name}
-                        </div>
-                        <div className="text-xs font-semibold text-slate-500">
-                          {r.area}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex text-amber-400 shrink-0">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Star key={s} className="h-3.5 w-3.5 fill-current" />
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5">
-                    <span className="text-3xl font-serif font-black text-[#0b6e3b] leading-none">
-                      &ldquo;
-                    </span>
-                    <p className="text-sm text-slate-700 leading-relaxed">
-                      {r.quote}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-emerald-100 flex items-center justify-between text-xs">
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 font-bold text-[#084c27]">
-                    {r.service}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Verified
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+          <TestimonialsCarousel />
         </section>
 
         {/* Bottom CTA */}

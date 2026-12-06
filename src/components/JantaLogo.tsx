@@ -8,13 +8,13 @@ export function JantaLogo({
   large?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-2.5 shrink-0">
+    <div className="flex items-center gap-2.5 min-w-0 max-w-full">
       {/* JT Swoosh Emblem matching reference */}
       <svg
         viewBox="0 0 64 46"
         className={
           large
-            ? "h-12 w-16 shrink-0"
+            ? "h-11 w-14 sm:h-12 sm:w-16 shrink-0"
             : compact
             ? "h-9 w-12 shrink-0"
             : "h-10 w-14 shrink-0"
@@ -50,17 +50,17 @@ export function JantaLogo({
         </text>
       </svg>
 
-      <div className="whitespace-nowrap">
+      <div className="min-w-0">
         <div
-          className={`font-black tracking-tight text-[#083d20] leading-none ${
-            large ? "text-xl sm:text-2xl" : "text-base sm:text-lg"
+          className={`font-black tracking-tight text-[#083d20] leading-none whitespace-nowrap ${
+            large ? "text-lg sm:text-xl" : "text-sm sm:text-lg"
           }`}
         >
           {JANTA_CONTACT.brandName}
         </div>
         <div
-          className={`font-semibold text-[#15803d] mt-1 leading-none ${
-            large ? "text-xs sm:text-sm" : "text-[11px]"
+          className={`font-semibold text-[#15803d] mt-1 leading-snug ${
+            large ? "text-xs" : "text-[11px] sm:text-xs truncate"
           }`}
         >
           {JANTA_CONTACT.tagline}

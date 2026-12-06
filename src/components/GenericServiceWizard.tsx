@@ -178,6 +178,7 @@ export function GenericServiceWizard({
         throw new Error(data.error || "Failed to submit application.");
       }
       setCreatedOrder(data.order);
+      window.dispatchEvent(new Event("jt-auth-changed"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Submission failed.");
     } finally {
@@ -269,7 +270,7 @@ export function GenericServiceWizard({
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {STEP_TITLES.map((title, idx) => {
             const active = idx === step;
             const completed = idx < step;
@@ -291,7 +292,7 @@ export function GenericServiceWizard({
                     : "bg-slate-50 text-slate-400"
                 }`}
               >
-                <div className="text-[10px] font-extrabold uppercase">
+                <div className="text-xs font-extrabold uppercase">
                   Step {idx + 1}
                 </div>
                 <div className="text-xs sm:text-sm font-bold truncate">{title}</div>
@@ -308,7 +309,7 @@ export function GenericServiceWizard({
         </div>
       )}
 
-      <div className="rounded-3xl border border-emerald-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+      <div className="rounded-3xl border border-emerald-200 bg-white p-4 sm:p-8 shadow-sm space-y-6">
         {/* STEP 1 */}
         {step === 0 && (
           <div className="space-y-6">
@@ -690,7 +691,7 @@ export function GenericServiceWizard({
         )}
 
         {/* Wizard Controls */}
-        <div className="pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+        <div className="pt-5 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
           {step > 0 ? (
             <button
               type="button"
@@ -698,19 +699,19 @@ export function GenericServiceWizard({
                 setError(null);
                 setStep((s) => s - 1);
               }}
-              className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="w-full sm:w-auto text-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
               Back
             </button>
           ) : (
-            <div />
+            <div className="hidden sm:block" />
           )}
 
           {step < 3 ? (
             <button
               type="button"
               onClick={handleNext}
-              className="rounded-xl bg-[#0b6e3b] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#08522a] cursor-pointer"
+              className="w-full sm:w-auto text-center rounded-xl bg-[#0b6e3b] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#08522a] cursor-pointer"
             >
               Continue
             </button>
@@ -719,7 +720,7 @@ export function GenericServiceWizard({
               type="button"
               disabled={submitting}
               onClick={handleSubmitOrder}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#128749] to-[#08522a] px-7 py-3 text-sm font-black text-white shadow-md hover:brightness-110 disabled:opacity-60 cursor-pointer"
+              className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-gradient-to-r from-[#128749] to-[#08522a] px-6 sm:px-7 py-3 text-sm font-black text-white shadow-md hover:brightness-110 disabled:opacity-60 cursor-pointer"
             >
               <Lock className="h-4 w-4" />
               {submitting

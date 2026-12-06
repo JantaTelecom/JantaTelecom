@@ -195,7 +195,7 @@ export function TrackOrderClient() {
                   ? PAN_SERVICES[result.serviceType as PanServiceType].title
                   : result.serviceType}
               </h2>
-              <div className="text-xs text-slate-600 mt-1">
+              <div className="text-sm text-slate-600 mt-1">
                 Applicant: <strong>{result.applicantName}</strong> • Mobile:{" "}
                 <span className="font-mono">{result.mobileHint}</span>
               </div>
@@ -205,7 +205,7 @@ export function TrackOrderClient() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-emerald-100 bg-[#f7fbf9] p-4">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Acknowledgement / Certificate No.
               </div>
               <div className="mt-1 font-mono text-lg font-black text-[#084c27]">
@@ -214,7 +214,7 @@ export function TrackOrderClient() {
             </div>
 
             <div className="rounded-2xl border border-emerald-100 bg-[#f7fbf9] p-4">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Processing Channel
               </div>
               <div className="mt-1 text-sm font-bold text-slate-900">

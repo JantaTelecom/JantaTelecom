@@ -283,13 +283,13 @@ export default function DocumentsPage() {
               <div className="flex flex-wrap gap-2.5">
                 <Link
                   href="/apply/pan?type=NEW_PAN"
-                  className="rounded-full bg-[#0b6e3b] px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#08522a]"
+                  className="rounded-full bg-[#0b6e3b] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#08522a]"
                 >
                   Apply New PAN
                 </Link>
                 <Link
                   href="/apply/pan?type=PAN_CORRECTION"
-                  className="rounded-full border-2 border-[#0b6e3b] bg-white px-5 py-2 text-xs sm:text-sm font-bold text-[#0b6e3b] hover:bg-emerald-50"
+                  className="rounded-full border-2 border-[#0b6e3b] bg-white px-5 py-2 text-sm font-bold text-[#0b6e3b] hover:bg-emerald-50"
                 >
                   Apply PAN Correction
                 </Link>
@@ -349,7 +349,7 @@ export default function DocumentsPage() {
                     All New PAN Docs + Existing PAN
                   </span>
                 </div>
-                <ul className="space-y-3 text-xs sm:text-sm text-slate-700">
+                <ul className="space-y-3 text-sm text-slate-700">
                   {[
                     "Aadhaar Card copy matching the corrected Name, DOB, or Address",
                     "Recent Passport Size Photograph & clear Signature on white paper",
@@ -367,7 +367,7 @@ export default function DocumentsPage() {
             </div>
 
             {/* Security & Format Strip */}
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-[#084c27]">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#084c27]">
               <div className="flex items-center gap-2.5 font-semibold">
                 <Lock className="h-5 w-5 text-[#0b6e3b] shrink-0" />
                 <span>

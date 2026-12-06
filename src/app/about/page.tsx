@@ -109,7 +109,7 @@ export default function AboutPage() {
 
         {/* 4 TRUST PILLARS */}
         <section className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {[
               {
                 icon: ShieldCheck,
@@ -134,15 +134,15 @@ export default function AboutPage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-xs space-y-2.5"
+                className="rounded-2xl border border-emerald-200 bg-white p-3 sm:p-5 shadow-xs space-y-2 sm:space-y-2.5 min-w-0"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-200 text-[#0b6e3b]">
-                  <item.icon className="h-5 w-5" />
+                <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl bg-emerald-50 border border-emerald-200 text-[#0b6e3b]">
+                  <item.icon className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
-                <h2 className="font-extrabold text-base text-slate-900">
+                <h2 className="font-extrabold text-sm sm:text-base text-slate-900 leading-snug">
                   {item.title}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p className="text-[13px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed">
                   {item.desc}
                 </p>
               </div>
@@ -152,7 +152,7 @@ export default function AboutPage() {
 
         {/* WHY CHOOSE JANTA TELECOM BANNER */}
         <section className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-gradient-to-r from-[#074d28] via-[#0c6c39] to-[#08512a] p-6 sm:px-8 text-white shadow-md">
+          <div className="rounded-2xl bg-gradient-to-r from-[#074d28] via-[#0c6c39] to-[#08512a] p-5 sm:px-8 text-white shadow-md">
             <div className="grid gap-5 lg:grid-cols-12 items-center">
               <div className="lg:col-span-4 flex items-center gap-3.5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-400 text-[#083d20]">
@@ -171,13 +171,15 @@ export default function AboutPage() {
                   { icon: Headphones, label: "Expert\nAssistance" },
                   { icon: UserCheck, label: "End-to-End\nSupport" },
                   { icon: Crown, label: "Trusted\nService" },
-                ].map((item) => (
+                ].map((item, idx) => (
                   <div
                     key={item.label}
-                    className="flex flex-col items-center justify-center px-2"
+                    className={`flex flex-col items-center justify-center rounded-xl bg-white/10 px-3 py-3 sm:rounded-none sm:bg-transparent sm:px-2 sm:py-0 ${
+                      idx === 4 ? "col-span-2 sm:col-span-1" : ""
+                    }`}
                   >
                     <item.icon className="h-6 w-6 text-amber-300" />
-                    <div className="mt-1.5 text-xs font-bold whitespace-pre-line leading-tight">
+                    <div className="mt-1.5 text-sm sm:text-xs font-bold whitespace-pre-line leading-tight">
                       {item.label}
                     </div>
                   </div>
@@ -244,7 +246,7 @@ export default function AboutPage() {
               <div className="pt-5">
                 <Link
                   href="/documents"
-                  className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-5 py-2 text-xs sm:text-sm font-bold text-[#084c27] hover:bg-emerald-100"
+                  className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-5 py-2 text-sm font-bold text-[#084c27] hover:bg-emerald-100"
                 >
                   Check Required Documents
                 </Link>
@@ -278,7 +280,7 @@ export default function AboutPage() {
               <div className="pt-5">
                 <Link
                   href="/testimonials"
-                  className="inline-flex items-center rounded-full bg-[#0b6e3b] px-5 py-2 text-xs sm:text-sm font-bold text-white hover:bg-[#08522a]"
+                  className="inline-flex items-center rounded-full bg-[#0b6e3b] px-5 py-2 text-sm font-bold text-white hover:bg-[#08522a]"
                 >
                   Read Client Reviews
                 </Link>

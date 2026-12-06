@@ -219,7 +219,7 @@ export default function FaqPage() {
                       <card.icon className="h-4 w-4 text-[#0b6e3b]" />
                       <span>{card.title}</span>
                     </div>
-                    <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
                       {card.desc}
                     </p>
                   </div>

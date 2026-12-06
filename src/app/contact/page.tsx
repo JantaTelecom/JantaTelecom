@@ -115,7 +115,7 @@ export default function ContactPage() {
                 <MapPin className="h-5 w-5" />
               </div>
               <div className="font-extrabold text-sm text-[#082d1a]">Our Office</div>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-slate-600 leading-relaxed">
                 {JANTA_CONTACT.address}
               </p>
             </div>
@@ -127,9 +127,16 @@ export default function ContactPage() {
               <div className="font-extrabold text-sm text-[#082d1a]">
                 Phone &amp; WhatsApp
               </div>
-              <div className="font-mono text-sm font-bold text-[#084c27] space-y-0.5">
-                <div>{JANTA_CONTACT.phones[0]}</div>
-                <div>{JANTA_CONTACT.phones[1]}</div>
+              <div className="font-mono text-sm font-bold text-[#084c27] space-y-1">
+                <a href={`tel:${JANTA_CONTACT.phones[0]}`} className="block hover:underline">
+                  {JANTA_CONTACT.phones[0]}
+                </a>
+                <a href={`tel:${JANTA_CONTACT.phones[1]}`} className="block hover:underline">
+                  {JANTA_CONTACT.phones[1]}
+                </a>
+                <a href={`tel:${JANTA_CONTACT.supportPhone}`} className="block text-[#0b6e3b] hover:underline">
+                  {JANTA_CONTACT.supportPhone} (Support)
+                </a>
               </div>
             </div>
 
@@ -142,7 +149,7 @@ export default function ContactPage() {
               </div>
               <a
                 href={`mailto:${JANTA_CONTACT.email}`}
-                className="text-xs sm:text-sm font-semibold text-[#0b6e3b] hover:underline break-all block"
+                className="text-sm font-semibold text-[#0b6e3b] hover:underline break-all block"
               >
                 {JANTA_CONTACT.email}
               </a>
@@ -155,7 +162,7 @@ export default function ContactPage() {
               <div className="font-extrabold text-sm text-[#082d1a]">
                 Office Timings
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-slate-600 leading-relaxed">
                 Mon – Sat: 10:00 AM – 8:30 PM
                 <br />
                 <span className="font-semibold text-[#0b6e3b]">
@@ -178,7 +185,7 @@ export default function ContactPage() {
                 <h2 className="mt-2 text-xl sm:text-2xl font-black text-[#0c2d1b]">
                   Send a Message Directly to Our Desk
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                <p className="text-sm text-slate-600 mt-1">
                   Fill in your details below and open a pre-filled WhatsApp message
                   straight to Janta Telecom.
                 </p>
@@ -213,11 +220,11 @@ export default function ContactPage() {
                   Chat on WhatsApp Now
                 </a>
                 <a
-                  href={`tel:${JANTA_CONTACT.phones[0]}`}
+                  href={`tel:${JANTA_CONTACT.supportPhone}`}
                   className="flex items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-5 py-3 text-sm font-bold text-white hover:bg-white/20 transition"
                 >
                   <Phone className="h-4 w-4" />
-                  Call {JANTA_CONTACT.phones[0]}
+                  Support: {JANTA_CONTACT.supportPhone}
                 </a>
                 <a
                   href={MAPS_URL}

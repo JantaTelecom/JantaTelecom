@@ -45,7 +45,7 @@ export function OrderTimeline({
                 } ${current ? "ring-2 ring-emerald-500/30" : ""}`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">
+                  <span className="text-xs font-bold uppercase tracking-wider">
                     Step {idx + 1}
                   </span>
                   <Icon
@@ -72,14 +72,14 @@ export function OrderTimeline({
                 <span className="absolute -start-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-white bg-[#0e713c]" />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-bold text-slate-900">{ev.title}</span>
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-xs font-medium text-slate-500">
                     {new Date(ev.createdAt).toLocaleString("en-IN", {
                       dateStyle: "medium",
                       timeStyle: "short",
                     })}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 mt-0.5">{ev.description}</p>
+                <p className="text-sm text-slate-600 mt-0.5">{ev.description}</p>
               </li>
             ))}
           </ol>

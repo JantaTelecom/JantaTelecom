@@ -37,7 +37,7 @@ export default async function ServiceModuleDetailPage({
             <h1 className="font-serif text-3xl sm:text-5xl font-black text-[#082d1a]">
               {mod.title}
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+            <p className="text-base text-slate-600 max-w-3xl leading-relaxed">
               {mod.description}
             </p>
 
@@ -71,7 +71,7 @@ export default async function ServiceModuleDetailPage({
             </div>
 
             {mod.complianceNote && (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-950 max-w-3xl">
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm sm:text-xs font-semibold text-amber-950 max-w-3xl">
                 {mod.complianceNote}
               </div>
             )}
@@ -111,7 +111,7 @@ export default async function ServiceModuleDetailPage({
                         ? `/apply/pan?type=${sub.subServiceKey}`
                         : `/apply/${mod.slug}?sub=${sub.subServiceKey}`
                     }
-                    className="inline-flex w-full items-center justify-center rounded-full bg-[#0b6e3b] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#08522a]"
+                    className="inline-flex w-full items-center justify-center rounded-full bg-[#0b6e3b] px-4 py-2.5 text-sm sm:text-xs font-bold text-white hover:bg-[#08522a]"
                   >
                     Apply Online
                   </Link>

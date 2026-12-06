@@ -3,6 +3,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { hashPassword } from "./auth";
 import { DIGITAL_MODULES } from "./modules";
+import { getDataDir, getStorageRoot } from "./runtime-paths";
 import { buildSampleSlipPdf, writeSeedAssets } from "./storage";
 import type {
   ApplicantCategory,
@@ -23,7 +24,7 @@ import type {
   WhatsAppLog,
 } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR = getDataDir();
 const DB_PATH = path.join(DATA_DIR, "janta-telecom.db");
 
 let dbInstance: DatabaseSync | null = null;
@@ -32,7 +33,11 @@ function getDb(): DatabaseSync {
   if (dbInstance) return dbInstance;
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const db = new DatabaseSync(DB_PATH);
-  db.exec("PRAGMA journal_mode = WAL;");
+  try {
+    db.exec("PRAGMA journal_mode = WAL;");
+  } catch {
+    // Fallback cleanly if WAL is unsupported in an ephemeral container
+  }
   db.exec("PRAGMA foreign_keys = ON;");
 
   db.exec(`
@@ -1064,7 +1069,7 @@ function seedPlatformModules(db: DatabaseSync): void {
         new Date(now.getTime() - d * 24 * 60 * 60 * 1000).toISOString();
 
       // Write sample Nikah Nama PDF
-      const nnDir = path.join(process.cwd(), "storage", "slips", "JT-NN-2026-000201");
+      const nnDir = path.join(getStorageRoot(), "slips", "JT-NN-2026-000201");
       fs.mkdirSync(nnDir, { recursive: true });
       const nnPdfFile = path.join(nnDir, "nikah-nama-JT-NN-2026-000201.pdf");
       if (!fs.existsSync(nnPdfFile)) {

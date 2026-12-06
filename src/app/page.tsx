@@ -26,6 +26,7 @@ import {
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
 import { JANTA_CONTACT } from "@/lib/constants";
 
 export default function HomePage() {
@@ -38,8 +39,22 @@ export default function HomePage() {
         <div className="lg:min-h-[calc(100vh-61px)] flex flex-col bg-[#f5faf6]">
         {/* HERO SECTION — Seamless full-height couple framing + zero vertical seam */}
         <section className="relative flex-1 flex items-center overflow-hidden bg-white border-b border-emerald-100">
-          {/* Exact aspect-[1024/524] wrapper anchored right so maskImage always starts at the image's true left edge */}
-          <div className="absolute inset-0 pointer-events-none flex justify-end">
+          {/* Mobile / Tablet background framing — Couple visible behind hero copy with soft readability veil */}
+          <div className="lg:hidden absolute inset-0 pointer-events-none">
+            <Image
+              src="/images/hero-couple-cert.jpg"
+              alt="Happy Indian couple holding Marriage Certificate"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-[86%_18%]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-white/92 via-white/70 to-white/30" />
+            <div className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/30 to-white/70" />
+          </div>
+
+          {/* Exact aspect-[1024/524] wrapper anchored right on desktop so maskImage always starts at the image's true left edge */}
+          <div className="hidden lg:flex absolute inset-0 pointer-events-none justify-end">
             <div
               className="relative w-full h-full lg:w-auto lg:h-full lg:aspect-[1024/524] shrink-0"
               style={{
@@ -53,17 +68,16 @@ export default function HomePage() {
                 alt="Happy Indian couple holding Marriage Certificate"
                 fill
                 priority
+                sizes="(min-width: 1024px) 900px, 100vw"
                 className="object-cover object-right lg:object-fill"
               />
-              {/* Soft mobile readability wash */}
-              <div className="lg:hidden absolute inset-0 bg-gradient-to-r from-white via-white/85 to-transparent" />
             </div>
           </div>
 
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10 min-h-[420px] lg:min-h-[455px] flex items-center">
-            <div className="grid w-full gap-6 lg:grid-cols-12 items-center">
+          <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10 lg:min-h-[455px] flex items-center">
+            <div className="grid w-full gap-5 sm:gap-6 lg:grid-cols-12 items-center">
               {/* Left Column */}
-              <div className="lg:col-span-5 space-y-4">
+              <div className="lg:col-span-5 space-y-3.5 sm:space-y-4">
                 <div className="inline-flex items-center rounded-full border border-emerald-200 bg-white/95 px-4 py-1 text-xs font-bold text-[#143d26] shadow-2xs">
                   Official Documentation Services
                 </div>
@@ -79,48 +93,50 @@ export default function HomePage() {
                   </p>
                 </div>
 
-                <p className="text-sm sm:text-[15px] text-slate-700 leading-relaxed max-w-sm font-medium">
+                <p className="text-base sm:text-[15.5px] text-[#143322] lg:text-slate-700 leading-relaxed max-w-sm font-medium">
                   Get your Marriage Certificate easily with Janta Telecom. We help
                   you with complete guidance and smooth processing.
                 </p>
 
                 {/* Primary Reference CTAs */}
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                   <a
                     href={`https://wa.me/${JANTA_CONTACT.primaryWhatsapp}?text=${encodeURIComponent(
                       "Hello Janta Telecom, I need assistance with Marriage Certificate / Documentation Services."
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#128749] to-[#08522a] px-6 py-2.5 text-sm font-bold text-white shadow-md hover:brightness-110 transition"
+                    className="inline-flex justify-center items-center gap-1.5 sm:gap-2 rounded-full bg-gradient-to-r from-[#128749] to-[#08522a] px-3.5 sm:px-6 py-2.5 text-sm font-bold text-white shadow-md hover:brightness-110 transition whitespace-nowrap"
                   >
-                    <MessageCircle className="h-4 w-4" />
+                    <MessageCircle className="h-4 w-4 shrink-0" />
                     Chat on WhatsApp
                   </a>
                   <a
                     href={`tel:${JANTA_CONTACT.phones[0]}`}
-                    className="inline-flex items-center gap-2 rounded-full border-2 border-[#0b6e3b] bg-white/95 px-6 py-2 text-sm font-bold text-[#0b6e3b] hover:bg-emerald-50 transition"
+                    className="inline-flex justify-center items-center gap-1.5 sm:gap-2 rounded-full border-2 border-[#0b6e3b] bg-white/95 px-3.5 sm:px-6 py-2 text-sm font-bold text-[#0b6e3b] hover:bg-emerald-50 transition whitespace-nowrap"
                   >
-                    <Phone className="h-4 w-4" />
+                    <Phone className="h-4 w-4 shrink-0" />
                     Call Now
                   </a>
                 </div>
 
-                {/* 4 Trust Icons Row */}
-                <div className="grid grid-cols-4 gap-2 pt-2 max-w-md text-center">
+                {/* 4 Trust Icons Row — Compact 2x2 pill cards on mobile, classic 4-col icons on sm+ */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1.5 max-w-md">
                   {[
                     { icon: ShieldCheck, line1: "Fast & Reliable", line2: "Service" },
                     { icon: Users, line1: "Experienced", line2: "Team" },
                     { icon: ClipboardCheck, line1: "Complete", line2: "Guidance" },
                     { icon: Star, line1: "Trusted by", line2: "Thousands" },
                   ].map((t) => (
-                    <div key={t.line1} className="flex flex-col items-center">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-200 bg-white/95 text-[#0b6e3b] shadow-2xs">
+                    <div
+                      key={t.line1}
+                      className="flex sm:flex-col items-center gap-2 sm:gap-0 rounded-xl border border-emerald-200/80 bg-white/92 backdrop-blur-xs px-2.5 py-2 text-left sm:border-0 sm:bg-transparent sm:backdrop-blur-none sm:p-0 sm:text-center shadow-2xs sm:shadow-none"
+                    >
+                      <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50/70 sm:bg-white/95 text-[#0b6e3b] shadow-2xs">
                         <t.icon className="h-4 w-4" />
                       </div>
-                      <div className="mt-1.5 text-[10px] font-bold text-[#153623] leading-tight">
-                        {t.line1}
-                        <br />
+                      <div className="sm:mt-1.5 text-xs sm:text-[11px] font-bold text-[#153623] leading-tight">
+                        {t.line1} <span className="hidden sm:inline"><br /></span>
                         {t.line2}
                       </div>
                     </div>
@@ -135,13 +151,13 @@ export default function HomePage() {
         </section>
 
         {/* MARRIAGE CERTIFICATE CHARGES BAR — Exact Split Dark-Green Left + White/Yellow-Pill Right */}
-        <section className="mx-auto w-full max-w-7xl px-4 -mt-3 pb-6 sm:px-6 lg:px-8 relative z-20">
+        <section className="mx-auto w-full max-w-7xl px-4 mt-4 lg:-mt-3 pb-6 sm:px-6 lg:px-8 relative z-20">
           <div className="rounded-2xl overflow-hidden border border-emerald-700/25 shadow-md flex flex-col lg:flex-row">
-            <div className="lg:w-[38%] bg-gradient-to-r from-[#074d28] via-[#0c6c39] to-[#08512a] px-6 py-4 text-white flex items-center gap-3">
+            <div className="lg:w-[38%] bg-gradient-to-r from-[#074d28] via-[#0c6c39] to-[#08512a] px-4 sm:px-6 py-3.5 sm:py-4 text-white flex items-center justify-center lg:justify-start gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 border border-white/20 shrink-0">
                 <Tag className="h-4 w-4 text-amber-300" />
               </div>
-              <span className="text-lg sm:text-xl font-extrabold tracking-tight">
+              <span className="text-base sm:text-xl font-extrabold tracking-tight">
                 Marriage Certificate Charges
               </span>
             </div>
@@ -152,11 +168,11 @@ export default function HomePage() {
                 { period: "2010 – 2017", price: "₹5,000" },
                 { period: "Before 2010", price: "₹8,000" },
               ].map((tier) => (
-                <div key={tier.period} className="px-2 text-center">
-                  <div className="text-[11px] sm:text-xs font-extrabold text-[#123522]">
+                <div key={tier.period} className="px-1.5 sm:px-2 text-center">
+                  <div className="text-xs font-extrabold text-[#123522]">
                     {tier.period}
                   </div>
-                  <div className="mt-1 inline-block rounded-full bg-[#fef08a] px-4 sm:px-6 py-0.5 text-sm sm:text-lg font-black text-[#0a2f1a] shadow-2xs">
+                  <div className="mt-1 inline-block rounded-full bg-[#fef08a] px-2.5 sm:px-6 py-0.5 text-sm sm:text-lg font-black text-[#0a2f1a] shadow-2xs">
                     {tier.price}
                   </div>
                 </div>
@@ -180,7 +196,7 @@ export default function HomePage() {
                   Required Documents
                 </h2>
               </div>
-              <div className="p-5 space-y-4 text-xs sm:text-sm flex-1">
+              <div className="p-5 space-y-4 text-sm flex-1">
                 <div className="flex items-start gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#0b6e3b]">
                     <Users className="h-5 w-5" />
@@ -189,7 +205,7 @@ export default function HomePage() {
                     <div className="font-extrabold text-[#0d2e1c]">
                       Husband &amp; Wife
                     </div>
-                    <ul className="mt-1 space-y-1 text-slate-700 text-xs sm:text-sm">
+                    <ul className="mt-1 space-y-1 text-slate-700 text-sm">
                       <li className="flex items-center gap-1.5">
                         <Check className="h-3.5 w-3.5 text-[#0b6e3b] shrink-0" />
                         Aadhaar Card
@@ -212,7 +228,7 @@ export default function HomePage() {
                   </div>
                   <div>
                     <div className="font-extrabold text-[#0d2e1c]">4 Witnesses</div>
-                    <div className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm text-slate-700">
+                    <div className="mt-1 flex items-center gap-1.5 text-sm text-slate-700">
                       <Check className="h-3.5 w-3.5 text-[#0b6e3b] shrink-0" />
                       Aadhaar Card copy of all 4 witnesses
                     </div>
@@ -227,7 +243,7 @@ export default function HomePage() {
                     <div className="font-extrabold text-[#0d2e1c]">
                       Additional Documents
                     </div>
-                    <ul className="mt-1 space-y-1 text-slate-700 text-xs sm:text-sm">
+                    <ul className="mt-1 space-y-1 text-slate-700 text-sm">
                       <li className="flex items-center gap-1.5">
                         <Check className="h-3.5 w-3.5 text-[#0b6e3b] shrink-0" />
                         Nikah Nama
@@ -248,7 +264,7 @@ export default function HomePage() {
                 <Settings className="h-5 w-5 text-[#0b6e3b]" />
                 <h2 className="text-base font-black text-[#0d2e1c]">Our Process</h2>
               </div>
-              <div className="p-5 space-y-4 text-xs sm:text-sm flex-1 flex flex-col justify-between">
+              <div className="p-5 space-y-4 text-sm flex-1 flex flex-col justify-between">
                 {[
                   "Share your documents at our office (we will check & verify).",
                   "We will guide you about the process and next steps.",
@@ -300,7 +316,7 @@ export default function HomePage() {
             <div className="h-px flex-1 bg-emerald-200" />
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {[
               {
                 title: "Marriage\nCertificate",
@@ -326,12 +342,12 @@ export default function HomePage() {
               <a
                 key={item.title}
                 href={item.href}
-                className="group rounded-2xl border border-emerald-200/70 bg-gradient-to-b from-[#e4f3e8] to-[#f4faf5] p-5 text-center shadow-2xs hover:shadow-md hover:border-[#0b6e3b] transition"
+                className="group rounded-2xl border border-emerald-200/70 bg-gradient-to-b from-[#e4f3e8] to-[#f4faf5] p-3.5 sm:p-5 text-center shadow-2xs hover:shadow-md hover:border-[#0b6e3b] transition"
               >
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#0b6e3b] shadow-2xs group-hover:scale-105 transition-transform">
                   <item.icon className="h-6 w-6" />
                 </div>
-                <div className="mt-3 text-xs sm:text-sm font-extrabold text-[#0d2e1c] whitespace-pre-line leading-snug">
+                <div className="mt-3 text-sm font-extrabold text-[#0d2e1c] whitespace-pre-line leading-snug">
                   {item.title}
                 </div>
               </a>
@@ -361,13 +377,15 @@ export default function HomePage() {
                   { icon: Headphones, label: "Expert\nAssistance" },
                   { icon: UserCheck, label: "End-to-End\nSupport" },
                   { icon: Crown, label: "Trusted\nService" },
-                ].map((item) => (
+                ].map((item, idx) => (
                   <div
                     key={item.label}
-                    className="flex flex-col items-center justify-center px-2"
+                    className={`flex flex-col items-center justify-center rounded-xl bg-white/10 px-3 py-3 sm:rounded-none sm:bg-transparent sm:px-2 sm:py-0 ${
+                      idx === 4 ? "col-span-2 sm:col-span-1" : ""
+                    }`}
                   >
                     <item.icon className="h-6 w-6 text-amber-300" />
-                    <div className="mt-1.5 text-xs font-bold whitespace-pre-line leading-tight">
+                    <div className="mt-1.5 text-sm sm:text-xs font-bold whitespace-pre-line leading-tight">
                       {item.label}
                     </div>
                   </div>
@@ -431,7 +449,7 @@ export default function HomePage() {
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <span className="absolute top-3 left-3 rounded-full bg-white/95 border border-emerald-200 px-3 py-1 text-[11px] font-extrabold text-[#084c27] shadow-2xs">
+                  <span className="absolute top-3 left-3 rounded-full bg-white/95 border border-emerald-200 px-3 py-1 text-xs font-extrabold text-[#084c27] shadow-2xs">
                     {card.badge}
                   </span>
                 </div>
@@ -441,14 +459,14 @@ export default function HomePage() {
                     <h3 className="text-base font-extrabold text-[#0c2d1b]">
                       {card.title}
                     </h3>
-                    <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
                       {card.description}
                     </p>
                   </div>
                   <div className="pt-1">
                     <Link
                       href={card.href}
-                      className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-4 py-1.5 text-xs font-bold text-[#084c27] hover:bg-[#0b6e3b] hover:text-white hover:border-[#0b6e3b] transition"
+                      className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-4 py-1.5 text-sm sm:text-xs font-bold text-[#084c27] hover:bg-[#0b6e3b] hover:text-white hover:border-[#0b6e3b] transition"
                     >
                       {card.cta}
                     </Link>
@@ -459,67 +477,17 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* WHAT OUR CLIENTS SAY — Exact 3 Cards */}
+        {/* WHAT OUR CLIENTS SAY — Single-Line Auto-Swiping Carousel (11 Reviews) */}
         <section id="testimonials" className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4 mb-6">
             <div className="h-px flex-1 bg-emerald-200" />
-            <h2 className="text-lg sm:text-xl font-black text-[#0c2d1b]">
+            <h2 className="text-lg sm:text-xl font-black text-[#0c2d1b] text-center">
               What Our Clients Say
             </h2>
             <div className="h-px flex-1 bg-emerald-200" />
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
-            {[
-              {
-                name: "Amit S.",
-                initials: "AS",
-                quote:
-                  '"Smooth and hassle-free process. Got our marriage certificate on time. Highly recommended!"',
-              },
-              {
-                name: "Priya M.",
-                initials: "PM",
-                quote:
-                  '"Very helpful and professional team. They guided us at every step."',
-              },
-              {
-                name: "Rahul K.",
-                initials: "RK",
-                quote:
-                  '"Reliable service and clear process. A great experience with Janta Telecom."',
-              },
-            ].map((t) => (
-              <div
-                key={t.name}
-                className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-xs space-y-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-xs font-black text-[#084c27] border border-emerald-200">
-                    {t.initials}
-                  </div>
-                  <div>
-                    <div className="font-extrabold text-sm text-slate-900">
-                      {t.name}
-                    </div>
-                    <div className="flex text-amber-400 mt-0.5">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Star key={s} className="h-3.5 w-3.5 fill-current" />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-2xl font-serif font-black text-[#0b6e3b] leading-none">
-                    &ldquo;
-                  </span>
-                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-                    {t.quote.replace(/^"|"$/g, "")}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <TestimonialsCarousel />
         </section>
 
         {/* HOW IT WORKS? — 4 Arrow-Connected Cards + Signing Photo */}
@@ -545,7 +513,7 @@ export default function HomePage() {
                     <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-white border border-emerald-200 text-[#0b6e3b]">
                       <step.icon className="h-5 w-5" />
                     </div>
-                    <div className="mt-2.5 text-xs font-extrabold text-[#0d2e1c] whitespace-pre-line leading-snug">
+                    <div className="mt-2.5 text-sm sm:text-xs font-extrabold text-[#0d2e1c] whitespace-pre-line leading-snug">
                       {step.label}
                     </div>
                   </div>
@@ -588,7 +556,7 @@ export default function HomePage() {
                   Who Can Apply?
                 </h2>
               </div>
-              <ul className="space-y-2 text-xs sm:text-sm font-semibold text-slate-700">
+              <ul className="space-y-2 text-sm font-semibold text-slate-700">
                 {[
                   "Married Couple (Husband & Wife)",
                   "Both Indian Citizens",
@@ -610,7 +578,7 @@ export default function HomePage() {
                 </div>
                 <h2 className="text-lg font-black text-[#0c2d1b]">Key Benefits</h2>
               </div>
-              <ul className="space-y-2 text-xs sm:text-sm font-semibold text-slate-700">
+              <ul className="space-y-2 text-sm font-semibold text-slate-700">
                 {[
                   "Hassle-Free Process",
                   "Transparent Charges",
@@ -657,7 +625,7 @@ export default function HomePage() {
         {/* BOTTOM EMERALD CTA PILL BANNER */}
         <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="rounded-2xl bg-gradient-to-r from-[#074d28] via-[#0c6c39] to-[#08512a] p-6 sm:px-8 sm:py-6 text-white shadow-md flex flex-col md:flex-row items-center justify-between gap-5">
-            <div className="flex items-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-3 sm:gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-300">
                 <FileCheck2 className="h-7 w-7" />
               </div>
@@ -665,7 +633,7 @@ export default function HomePage() {
                 <h2 className="text-lg sm:text-2xl font-black">
                   Get Your Marriage Certificate Today!
                 </h2>
-                <p className="text-xs sm:text-sm text-emerald-100 mt-0.5">
+                <p className="text-sm text-emerald-100 mt-0.5">
                   Contact Janta Telecom for complete support and quick processing.
                 </p>
               </div>
@@ -675,7 +643,7 @@ export default function HomePage() {
               href={`https://wa.me/${JANTA_CONTACT.primaryWhatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-[#084c27] shadow-sm hover:bg-emerald-50 transition shrink-0"
+              className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-[#084c27] shadow-sm hover:bg-emerald-50 transition shrink-0"
             >
               <MessageCircle className="h-4 w-4 text-[#0b6e3b]" />
               Call / WhatsApp Now

@@ -135,7 +135,7 @@ export default function ProcessPage() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-12 items-stretch">
-            <div className="lg:col-span-7 grid gap-4 sm:grid-cols-2">
+            <div className="lg:col-span-7 grid grid-cols-2 gap-2.5 sm:gap-4">
               {[
                 {
                   step: "01",
@@ -164,21 +164,21 @@ export default function ProcessPage() {
               ].map((item) => (
                 <div
                   key={item.step}
-                  className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+                  className="rounded-2xl border border-emerald-200 bg-white p-3 sm:p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between min-w-0"
                 >
                   <div>
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#128749] to-[#08522a] text-sm font-black text-white shadow-2xs">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+                      <span className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#128749] to-[#08522a] text-xs sm:text-sm font-black text-white shadow-2xs shrink-0">
                         {item.step}
                       </span>
-                      <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-[#084c27]">
+                      <span className="self-start sm:self-auto rounded-full bg-emerald-50 border border-emerald-200 px-2 sm:px-3 py-0.5 sm:py-1 text-xs font-bold text-[#084c27]">
                         {item.tag}
                       </span>
                     </div>
-                    <h3 className="mt-4 text-base font-extrabold text-slate-900">
+                    <h3 className="mt-2.5 sm:mt-4 text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <p className="mt-1 sm:mt-1.5 text-[13px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
@@ -238,7 +238,7 @@ export default function ProcessPage() {
             </div>
 
             {/* Customer 4 Steps */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
               {[
                 {
                   icon: FileText,
@@ -267,21 +267,21 @@ export default function ProcessPage() {
               ].map((s) => (
                 <div
                   key={s.title}
-                  className="rounded-2xl border border-emerald-200/80 bg-gradient-to-b from-[#f4faf6] to-white p-5 flex flex-col justify-between"
+                  className="rounded-2xl border border-emerald-200/80 bg-gradient-to-b from-[#f4faf6] to-white p-3 sm:p-5 flex flex-col justify-between min-w-0"
                 >
                   <div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white border border-emerald-200 text-[#0b6e3b] shadow-2xs">
-                        <s.icon className="h-5 w-5" />
+                    <div className="flex items-center justify-between gap-1.5">
+                      <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl bg-white border border-emerald-200 text-[#0b6e3b] shadow-2xs shrink-0">
+                        <s.icon className="h-4 w-4 sm:h-5 sm:w-5" />
                       </div>
                       <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
                         {s.step}
                       </span>
                     </div>
-                    <h3 className="mt-4 font-extrabold text-base text-slate-900">
+                    <h3 className="mt-2.5 sm:mt-4 font-extrabold text-sm sm:text-base text-slate-900 leading-snug">
                       {s.title}
                     </h3>
-                    <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <p className="mt-1 sm:mt-1.5 text-[13px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed">
                       {s.desc}
                     </p>
                   </div>
@@ -301,7 +301,7 @@ export default function ProcessPage() {
                 </span>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-4 text-xs sm:text-sm">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-xs sm:text-sm">
                 {[
                   {
                     status: "1. Order Paid",
@@ -337,13 +337,13 @@ export default function ProcessPage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/track"
-                className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-5 py-2.5 text-xs sm:text-sm font-bold text-[#084c27] hover:bg-emerald-100"
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-5 py-2.5 text-sm font-bold text-[#084c27] hover:bg-emerald-100"
               >
                 <Search className="h-4 w-4" /> Track Existing Order
               </Link>
               <Link
                 href="/customer"
-                className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-[#084c27] hover:bg-emerald-50"
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-white px-5 py-2.5 text-sm font-bold text-[#084c27] hover:bg-emerald-50"
               >
                 <ShieldCheck className="h-4 w-4" /> Customer Slip Download
               </Link>

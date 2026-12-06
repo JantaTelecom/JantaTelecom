@@ -7,14 +7,14 @@ export function Footer() {
   return (
     <footer id="contact" className="mt-auto bg-white border-t border-emerald-100">
       <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-12 items-center text-sm sm:text-base">
-          <div className="lg:col-span-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-12 items-start lg:items-center text-sm sm:text-base">
+          <div className="sm:col-span-2 lg:col-span-4 min-w-0">
             <JantaLogo large />
           </div>
 
-          <div className="lg:col-span-4 flex items-start gap-2.5 text-slate-700">
+          <div className="lg:col-span-3 min-w-0 flex items-start gap-2.5 text-slate-700">
             <MapPin className="h-5 w-5 text-[#0b6e3b] shrink-0 mt-0.5" />
-            <div>
+            <div className="min-w-0">
               <div className="font-extrabold text-[#083d20] text-sm sm:text-base">
                 Our Office
               </div>
@@ -24,11 +24,25 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="lg:col-span-2 flex items-center gap-2.5 text-slate-800 font-bold text-sm sm:text-base">
-            <Phone className="h-5 w-5 text-[#0b6e3b] shrink-0" />
-            <div>
-              <div>{JANTA_CONTACT.phones[0]} /</div>
-              <div>{JANTA_CONTACT.phones[1]}</div>
+          <div className="lg:col-span-2 min-w-0 flex items-start gap-2.5 text-slate-800 font-bold text-sm">
+            <Phone className="h-5 w-5 text-[#0b6e3b] shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <div>
+                <a href={`tel:${JANTA_CONTACT.phones[0]}`} className="hover:text-[#0b6e3b]">
+                  {JANTA_CONTACT.phones[0]}
+                </a>{" "}
+                /
+              </div>
+              <div>
+                <a href={`tel:${JANTA_CONTACT.phones[1]}`} className="hover:text-[#0b6e3b]">
+                  {JANTA_CONTACT.phones[1]}
+                </a>
+              </div>
+              <div className="text-xs font-semibold text-[#0b6e3b]">
+                <a href={`tel:${JANTA_CONTACT.supportPhone}`} className="hover:underline">
+                  {JANTA_CONTACT.supportPhone} (Support)
+                </a>
+              </div>
             </div>
           </div>
 

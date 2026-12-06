@@ -149,8 +149,13 @@ export function AdminDashboardClient() {
       .finally(() => {
         if (active) setCheckingAuth(false);
       });
+    const onNavbarLogout = () => {
+      setAdminUser(null);
+    };
+    window.addEventListener("jt-navbar-logout", onNavbarLogout);
     return () => {
       active = false;
+      window.removeEventListener("jt-navbar-logout", onNavbarLogout);
     };
   }, []);
 
@@ -215,6 +220,7 @@ export function AdminDashboardClient() {
         return;
       }
       setAdminUser(data.admin);
+      window.dispatchEvent(new Event("jt-auth-changed"));
     } finally {
       setLoggingIn(false);
     }
@@ -227,6 +233,7 @@ export function AdminDashboardClient() {
       body: JSON.stringify({ action: "logout" }),
     });
     setAdminUser(null);
+    window.dispatchEvent(new Event("jt-auth-changed"));
   }
 
   async function handleUpdateCatalogPrice(
@@ -409,7 +416,7 @@ export function AdminDashboardClient() {
 
         <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs space-y-2">
           <div className="font-bold text-amber-950">Demo Accounts:</div>
-          <div className="font-mono text-[11px] text-amber-900 space-y-0.5">
+          <div className="font-mono text-xs text-amber-900 space-y-0.5">
             <div>Owner: admin@jantatelecom.in / JantaAdmin@2026</div>
             <div>Staff (West): staff.west@jantatelecom.in / Staff@2026</div>
           </div>
@@ -649,9 +656,96 @@ export function AdminDashboardClient() {
           </div>
 
           <div className="rounded-3xl border border-emerald-200 bg-white shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Orders Card View */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {unifiedRows.length === 0 ? (
+                <div className="px-5 py-10 text-center text-sm text-slate-500">
+                  No matching orders found.
+                </div>
+              ) : (
+                unifiedRows.map((row) => (
+                  <div key={row.orderId} className="p-4 space-y-3 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-mono font-black text-[#0b6e3b]">
+                          {row.orderId}
+                        </div>
+                        <div className="text-xs text-slate-400">
+                          {new Date(row.createdAt).toLocaleDateString("en-IN")}
+                        </div>
+                      </div>
+                      <StatusBadge status={mapGenericStatus(row.status)} />
+                    </div>
+
+                    <div>
+                      <div className="text-sm font-bold text-slate-900">
+                        {row.applicantName}
+                      </div>
+                      <div className="font-mono text-slate-500">
+                        +91 {row.mobile}
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl bg-emerald-50/60 border border-emerald-100 p-2.5 space-y-1">
+                      <span className="inline-block rounded-md bg-white border border-emerald-200 px-2 py-0.5 text-xs font-bold text-[#084c27]">
+                        {row.moduleTitle}
+                      </span>
+                      <div className="font-semibold text-slate-800">
+                        {row.serviceLabel}
+                      </div>
+                      {row.extraTag && (
+                        <div className="font-mono text-xs text-amber-800">
+                          {row.extraTag}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-slate-600">
+                      <div>
+                        <div className="text-xs text-slate-400">Branch / Staff</div>
+                        <div className="font-bold text-slate-800">
+                          {branchName(row.branchId)}
+                        </div>
+                        <div>{staffName(row.assignedStaffId)}</div>
+                      </div>
+                      <div>
+                        <div className="text-xs text-slate-400">Payment</div>
+                        <div className="font-black text-slate-900">
+                          ₹{row.feeAmount}
+                        </div>
+                        <div className="text-emerald-700 font-semibold">
+                          {row.paymentStatus}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                      <div className="font-mono text-xs text-slate-600 truncate">
+                        {row.refOrAck}
+                        {row.qrCode && (
+                          <Link
+                            href={`/verify/${encodeURIComponent(row.qrCode)}`}
+                            className="ml-2 inline-flex items-center gap-1 font-bold text-[#0b6e3b] underline"
+                          >
+                            <QrCode className="h-3 w-3" /> QR
+                          </Link>
+                        )}
+                      </div>
+                      <Link
+                        href={row.href}
+                        className="shrink-0 inline-flex items-center rounded-xl bg-[#0b6e3b] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#08522a]"
+                      >
+                        Process / Docs
+                      </Link>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-emerald-50/80 border-b border-emerald-100 text-[11px] font-extrabold uppercase tracking-wider text-[#084c27]">
+                <thead className="bg-emerald-50/80 border-b border-emerald-100 text-xs font-extrabold uppercase tracking-wider text-[#084c27]">
                   <tr>
                     <th className="px-4 py-3.5">Order ID</th>
                     <th className="px-4 py-3.5">Applicant</th>
@@ -675,7 +769,7 @@ export function AdminDashboardClient() {
                       <tr key={row.orderId} className="hover:bg-emerald-50/30">
                         <td className="px-4 py-3.5 font-mono text-xs font-black text-[#0b6e3b] whitespace-nowrap">
                           {row.orderId}
-                          <div className="font-sans text-[11px] font-normal text-slate-400">
+                          <div className="font-sans text-xs font-normal text-slate-400">
                             {new Date(row.createdAt).toLocaleDateString("en-IN")}
                           </div>
                         </td>
@@ -688,14 +782,14 @@ export function AdminDashboardClient() {
                           </div>
                         </td>
                         <td className="px-4 py-3.5">
-                          <span className="inline-block rounded-lg bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-[#084c27]">
+                          <span className="inline-block rounded-lg bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-bold text-[#084c27]">
                             {row.moduleTitle}
                           </span>
                           <div className="text-xs font-semibold text-slate-700 mt-0.5">
                             {row.serviceLabel}
                           </div>
                           {row.extraTag && (
-                            <div className="font-mono text-[11px] text-amber-800">
+                            <div className="font-mono text-xs text-amber-800">
                               {row.extraTag}
                             </div>
                           )}
@@ -712,7 +806,7 @@ export function AdminDashboardClient() {
                           <div className="font-bold text-slate-900">
                             ₹{row.feeAmount}
                           </div>
-                          <div className="text-[11px] text-emerald-700 font-semibold">
+                          <div className="text-xs text-emerald-700 font-semibold">
                             {row.paymentStatus}
                           </div>
                         </td>
@@ -721,7 +815,7 @@ export function AdminDashboardClient() {
                           {row.qrCode && (
                             <Link
                               href={`/verify/${encodeURIComponent(row.qrCode)}`}
-                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0b6e3b] underline"
+                              className="inline-flex items-center gap-1 text-xs font-bold text-[#0b6e3b] underline"
                             >
                               <QrCode className="h-3 w-3" /> Verify QR
                             </Link>
@@ -847,31 +941,47 @@ export function AdminDashboardClient() {
             </div>
           </form>
 
-          <div className="rounded-3xl border border-emerald-200 bg-white p-6 shadow-xs overflow-x-auto">
+          <div className="rounded-3xl border border-emerald-200 bg-white p-4 sm:p-6 shadow-xs">
             <h3 className="text-base font-black text-slate-900 mb-4">
               Live Service-Wise Pricing Control ({catalog.length} Services)
             </h3>
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="border-b border-emerald-100 text-slate-500">
-                <tr>
-                  <th className="py-2 pr-3">Module</th>
-                  <th className="py-2 pr-3">Sub-Service</th>
-                  <th className="py-2 pr-3">Timeline</th>
-                  <th className="py-2 pr-3">Price (₹)</th>
-                  <th className="py-2 pr-3">Active</th>
-                  <th className="py-2">Save</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {catalog.map((item) => (
-                  <CatalogPriceRow
-                    key={item.id}
-                    item={item}
-                    onSave={handleUpdateCatalogPrice}
-                  />
-                ))}
-              </tbody>
-            </table>
+
+            {/* Mobile Catalog Cards */}
+            <div className="md:hidden space-y-3">
+              {catalog.map((item) => (
+                <CatalogPriceControl
+                  key={item.id}
+                  item={item}
+                  variant="card"
+                  onSave={handleUpdateCatalogPrice}
+                />
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="border-b border-emerald-100 text-slate-500">
+                  <tr>
+                    <th className="py-2 pr-3">Module</th>
+                    <th className="py-2 pr-3">Sub-Service</th>
+                    <th className="py-2 pr-3">Timeline</th>
+                    <th className="py-2 pr-3">Price (₹)</th>
+                    <th className="py-2 pr-3">Active</th>
+                    <th className="py-2">Save</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {catalog.map((item) => (
+                    <CatalogPriceControl
+                      key={item.id}
+                      item={item}
+                      variant="row"
+                      onSave={handleUpdateCatalogPrice}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -966,7 +1076,7 @@ export function AdminDashboardClient() {
                   <div>
                     <div className="font-extrabold text-sm text-slate-900">
                       {s.name}{" "}
-                      <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] text-[#084c27]">
+                      <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-[#084c27]">
                         {s.role}
                       </span>
                     </div>
@@ -1056,15 +1166,61 @@ export function AdminDashboardClient() {
   );
 }
 
-function CatalogPriceRow({
+function CatalogPriceControl({
   item,
+  variant,
   onSave,
 }: {
   item: ServiceCatalogEntry;
+  variant: "row" | "card";
   onSave: (id: number, price: number, isActive: boolean) => Promise<void>;
 }) {
   const [price, setPrice] = useState(String(item.price));
   const [active, setActive] = useState(item.isActive);
+
+  if (variant === "card") {
+    return (
+      <div className="rounded-2xl border border-emerald-100 bg-[#f9fcfa] p-3.5 space-y-2.5 text-xs">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="font-bold text-[#084c27]">{item.moduleTitle}</div>
+            <div className="font-semibold text-sm text-slate-800">
+              {item.subServiceName}
+            </div>
+          </div>
+          <label className="inline-flex items-center gap-1.5 font-bold text-slate-700 shrink-0">
+            <input
+              type="checkbox"
+              checked={active}
+              onChange={(e) => setActive(e.target.checked)}
+              className="accent-[#0b6e3b]"
+            />
+            Active
+          </label>
+        </div>
+        <div className="text-slate-500">Timeline: {item.timeline}</div>
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <div className="flex items-center gap-1.5">
+            <span className="font-bold text-slate-600">₹</span>
+            <input
+              type="number"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => void onSave(item.id, Number(price), active)}
+            className="rounded-lg bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-bold text-[#084c27] hover:bg-emerald-100 cursor-pointer"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <tr>
       <td className="py-2.5 pr-3 font-bold text-[#084c27]">{item.moduleTitle}</td>
@@ -1188,7 +1344,7 @@ function MetricCard({
         {Icon && <Icon className="h-4 w-4 text-[#0b6e3b]" />}
       </div>
       <div className="mt-1.5 text-2xl font-black text-slate-900">{value}</div>
-      <div className="text-[11px] text-slate-500 mt-0.5">{sub}</div>
+      <div className="text-xs text-slate-500 mt-0.5">{sub}</div>
     </div>
   );
 }

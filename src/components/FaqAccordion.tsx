@@ -50,7 +50,7 @@ export function FaqAccordion({
               onClick={() => setOpenIdx(isOpen ? null : idx)}
               className="flex w-full items-center justify-between px-4 py-3.5 text-left font-bold text-[#143322] hover:bg-emerald-100/40 transition cursor-pointer"
             >
-              <span className="text-xs sm:text-sm">{item.q}</span>
+              <span className="text-sm">{item.q}</span>
               <span className="ml-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white border border-emerald-200 text-[#0b6e3b]">
                 {isOpen ? (
                   <Minus className="h-3.5 w-3.5" />
@@ -60,7 +60,7 @@ export function FaqAccordion({
               </span>
             </button>
             {isOpen && (
-              <div className="border-t border-emerald-200/60 bg-white px-4 py-3.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <div className="border-t border-emerald-200/60 bg-white px-4 py-3.5 text-sm text-slate-600 leading-relaxed">
                 {item.a}
               </div>
             )}

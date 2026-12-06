@@ -241,6 +241,7 @@ export function PanApplicationWizard() {
       }
 
       setCreatedOrder(data.order);
+      window.dispatchEvent(new Event("jt-auth-changed"));
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong during submission."
@@ -326,7 +327,7 @@ export function PanApplicationWizard() {
     <div className="w-full space-y-6">
       {/* Progress Header */}
       <div className="rounded-2xl border border-emerald-200 bg-white p-4 sm:p-5 shadow-xs">
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {STEP_TITLES.map((title, idx) => {
             const active = idx === step;
             const completed = idx < step;
@@ -348,7 +349,7 @@ export function PanApplicationWizard() {
                     : "bg-slate-50 text-slate-400"
                 }`}
               >
-                <div className="text-[10px] font-extrabold uppercase tracking-wider">
+                <div className="text-xs font-extrabold uppercase tracking-wider">
                   Step {idx + 1}
                 </div>
                 <div className="text-xs sm:text-sm font-bold truncate">{title}</div>
@@ -396,7 +397,7 @@ export function PanApplicationWizard() {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="rounded-md bg-white border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-[#0e713c]">
+                      <span className="rounded-md bg-white border border-emerald-200 px-2 py-0.5 text-xs font-bold text-[#0e713c]">
                         {cfg.formCode}
                       </span>
                       <span className="text-base font-black text-[#084c27]">
@@ -939,7 +940,7 @@ export function PanApplicationWizard() {
         )}
 
         {/* Navigation Footer */}
-        <div className="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+        <div className="mt-8 pt-5 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
           {step > 0 ? (
             <button
               type="button"
@@ -947,19 +948,19 @@ export function PanApplicationWizard() {
                 setError(null);
                 setStep((s) => s - 1);
               }}
-              className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+              className="inline-flex w-full sm:w-auto justify-center items-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
             >
               Back
             </button>
           ) : (
-            <div />
+            <div className="hidden sm:block" />
           )}
 
           {step < 3 ? (
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center rounded-xl bg-[#0e713c] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#08522a] transition cursor-pointer"
+              className="inline-flex w-full sm:w-auto justify-center items-center rounded-xl bg-[#0e713c] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#08522a] transition cursor-pointer"
             >
               Continue
             </button>
@@ -968,7 +969,7 @@ export function PanApplicationWizard() {
               type="button"
               disabled={submitting}
               onClick={handlePayAndSubmit}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0e713c] to-[#08522a] px-7 py-3 text-sm font-black text-white shadow-md hover:brightness-110 disabled:opacity-60 transition cursor-pointer"
+              className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-gradient-to-r from-[#0e713c] to-[#08522a] px-6 sm:px-7 py-3 text-sm font-black text-white shadow-md hover:brightness-110 disabled:opacity-60 transition cursor-pointer"
             >
               <Lock className="h-4 w-4" />
               {submitting

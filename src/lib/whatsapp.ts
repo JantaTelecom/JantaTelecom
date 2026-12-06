@@ -34,7 +34,7 @@ export function buildSlipReadyWhatsAppMessage(
     `Log in to your Customer Account to download the official PDF slip:`,
     `${portalUrl}`,
     ``,
-    `For help, call/WhatsApp: ${JANTA_CONTACT.phones.join(" / ")}`,
+    `For help, call/WhatsApp: ${JANTA_CONTACT.phones.join(" / ")} | Support: ${JANTA_CONTACT.supportPhone}`,
   ].join("\n");
 }
 
@@ -124,7 +124,7 @@ export async function dispatchServiceReadyWhatsApp(params: {
     `Log in to your Customer Account to download your official PDF:`,
     `${portalUrl}`,
     ``,
-    `For help, call/WhatsApp: ${JANTA_CONTACT.phones.join(" / ")}`,
+    `For help, call/WhatsApp: ${JANTA_CONTACT.phones.join(" / ")} | Support: ${JANTA_CONTACT.supportPhone}`,
   ].filter((x): x is string => x !== null);
 
   const messageText = lines.join("\n");

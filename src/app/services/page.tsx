@@ -169,7 +169,7 @@ export default function ServicesPage() {
                   guidance in Wadala, Mumbai for recent and older marriages alike.
                 </p>
 
-                <div className="mt-4 grid sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-700 font-semibold">
+                <div className="mt-4 grid sm:grid-cols-2 gap-2.5 text-sm text-slate-700 font-semibold">
                   {[
                     "Husband & Wife KYC Verification",
                     "4 Witness Aadhaar Verification",
@@ -191,14 +191,14 @@ export default function ServicesPage() {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#0b6e3b] px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#08522a] transition"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0b6e3b] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#08522a] transition"
                 >
                   <MessageCircle className="h-4 w-4" />
                   Book on WhatsApp
                 </a>
                 <Link
                   href="/documents"
-                  className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-5 py-2.5 text-xs sm:text-sm font-bold text-[#084c27] hover:bg-emerald-100 transition"
+                  className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-5 py-2.5 text-sm font-bold text-[#084c27] hover:bg-emerald-100 transition"
                 >
                   View Document Checklist
                 </Link>
@@ -291,70 +291,70 @@ export default function ServicesPage() {
             </div>
             <button
               type="submit"
-              className="rounded-xl bg-[#0b6e3b] px-6 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#08522a] transition cursor-pointer"
+              className="rounded-xl bg-[#0b6e3b] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#08522a] transition cursor-pointer"
             >
               Track PAN Order
             </button>
           </form>
 
           {/* 2 Spotlight Cards: New PAN & PAN Correction */}
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-6">
             {FEATURED_PAN.map((type) => {
               const svc = PAN_SERVICES[type];
               const isCorrection = type === "PAN_CORRECTION";
               return (
                 <div
                   key={type}
-                  className={`rounded-3xl border-2 p-6 sm:p-7 shadow-sm flex flex-col justify-between transition hover:shadow-md ${
+                  className={`rounded-2xl sm:rounded-3xl border-2 p-3 sm:p-6 md:p-7 shadow-sm flex flex-col justify-between transition hover:shadow-md min-w-0 ${
                     isCorrection
                       ? "border-amber-300 bg-gradient-to-br from-white via-[#fffdf5] to-[#fef9e7]"
                       : "border-emerald-300 bg-gradient-to-br from-white via-[#f9fcfa] to-[#eef8f1]"
                   }`}
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[#0b6e3b] px-3 py-1 text-xs font-extrabold text-white">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-3">
+                      <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+                        <span className="rounded-full bg-[#0b6e3b] px-2 sm:px-3 py-0.5 sm:py-1 text-xs font-extrabold text-white">
                           Most Popular
                         </span>
-                        <span className="rounded-full bg-white border border-emerald-200 px-3 py-1 text-xs font-bold text-[#084c27]">
+                        <span className="rounded-full bg-white border border-emerald-200 px-2 sm:px-3 py-0.5 sm:py-1 text-xs font-bold text-[#084c27]">
                           {svc.formCode}
                         </span>
                       </div>
-                      <div className="text-right">
-                        <div className="text-2xl font-black text-[#083d20]">
+                      <div className="sm:text-right">
+                        <div className="text-lg sm:text-2xl font-black text-[#083d20] leading-none sm:leading-tight">
                           ₹{svc.fee}
                         </div>
-                        <div className="text-[11px] font-semibold text-slate-500">
+                        <div className="text-xs font-semibold text-slate-500 mt-0.5">
                           Govt ₹{svc.govtFee} + Service ₹{svc.serviceCharge}
                         </div>
                       </div>
                     </div>
 
-                    <h3 className="mt-4 text-xl font-black text-slate-900">
+                    <h3 className="mt-2.5 sm:mt-4 text-sm sm:text-xl font-black text-slate-900 leading-snug">
                       {svc.title}
                     </h3>
-                    <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                    <p className="hidden sm:block mt-1.5 text-sm text-slate-600 leading-relaxed">
                       {svc.description}
                     </p>
 
-                    <ul className="mt-4 space-y-2 text-xs sm:text-sm text-slate-700 font-medium">
+                    <ul className="hidden sm:block mt-4 space-y-2 text-sm text-slate-700 font-medium">
                       {svc.highlights.map((h) => (
-                        <li key={h} className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-[#0b6e3b] shrink-0 mt-0.5" />
+                        <li key={h} className="flex items-start gap-1.5 sm:gap-2">
+                          <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#0b6e3b] shrink-0 mt-0.5" />
                           <span>{h}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-emerald-200/60 flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs font-semibold text-slate-500">
+                  <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-emerald-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+                    <span className="text-xs font-semibold text-slate-500 leading-tight">
                       {svc.processingDays}
                     </span>
                     <Link
                       href={`/apply/pan?type=${type}`}
-                      className="inline-flex items-center rounded-full bg-gradient-to-r from-[#128749] to-[#08522a] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:brightness-110 transition"
+                      className="inline-flex w-full sm:w-auto items-center justify-center rounded-full bg-gradient-to-r from-[#128749] to-[#08522a] px-3 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:brightness-110 transition text-center"
                     >
                       Apply {svc.shortTitle}
                     </Link>
@@ -365,30 +365,32 @@ export default function ServicesPage() {
           </div>
 
           {/* 3 Additional PAN Services */}
-          <div className="grid gap-5 md:grid-cols-3">
-            {MORE_PAN.map((type) => {
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-5">
+            {MORE_PAN.map((type, idx) => {
               const svc = PAN_SERVICES[type];
               return (
                 <div
                   key={type}
-                  className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+                  className={`rounded-2xl border border-emerald-200 bg-white p-3 sm:p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between min-w-0 ${
+                    idx === 2 ? "col-span-2 md:col-span-1" : ""
+                  }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between">
-                      <span className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-bold text-[#0b6e3b]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
+                      <span className="self-start rounded-lg bg-emerald-50 border border-emerald-200 px-2 sm:px-2.5 py-0.5 sm:py-1 text-xs font-bold text-[#0b6e3b]">
                         {svc.formCode}
                       </span>
-                      <span className="text-xl font-black text-[#084c27]">
+                      <span className="text-lg sm:text-xl font-black text-[#084c27]">
                         ₹{svc.fee}
                       </span>
                     </div>
-                    <h3 className="mt-3 text-lg font-extrabold text-slate-900">
+                    <h3 className="mt-2 sm:mt-3 text-sm sm:text-lg font-extrabold text-slate-900 leading-snug">
                       {svc.title}
                     </h3>
-                    <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                    <p className="hidden sm:block mt-1.5 text-sm text-slate-600 leading-relaxed">
                       {svc.description}
                     </p>
-                    <ul className="mt-4 space-y-1.5 text-xs sm:text-sm text-slate-700">
+                    <ul className="hidden sm:block mt-4 space-y-1.5 text-sm text-slate-700">
                       {svc.highlights.map((h) => (
                         <li key={h} className="flex items-start gap-2">
                           <CheckCircle2 className="h-4 w-4 text-[#0b6e3b] shrink-0 mt-0.5" />
@@ -398,13 +400,13 @@ export default function ServicesPage() {
                     </ul>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <span className="text-xs text-slate-500">
+                  <div className="mt-3 sm:mt-5 pt-3 sm:pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span className="text-xs text-slate-500 leading-tight">
                       {svc.processingDays}
                     </span>
                     <Link
                       href={`/apply/pan?type=${type}`}
-                      className="inline-flex items-center rounded-full bg-[#0b6e3b] px-4 py-2 text-xs font-bold text-white hover:bg-[#08522a] shrink-0"
+                      className="inline-flex w-full sm:w-auto items-center justify-center rounded-full bg-[#0b6e3b] px-3 sm:px-4 py-2 text-xs font-bold text-white hover:bg-[#08522a] shrink-0"
                     >
                       Apply Now
                     </Link>
@@ -425,7 +427,7 @@ export default function ServicesPage() {
             <div className="h-px flex-1 bg-emerald-200" />
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
             {DIGITAL_MODULES.map((mod) => {
               const items = listServiceCatalog(false).filter(
                 (c) => c.moduleSlug === mod.slug
@@ -440,35 +442,35 @@ export default function ServicesPage() {
               return (
                 <div
                   key={mod.slug}
-                  className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+                  className="rounded-2xl border border-emerald-200 bg-white p-3 sm:p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between min-w-0"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-0.5 text-[11px] font-bold text-[#0b6e3b]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
+                      <span className="self-start rounded-full bg-emerald-50 border border-emerald-200 px-2 sm:px-3 py-0.5 text-xs font-bold text-[#0b6e3b]">
                         {mod.category}
                       </span>
-                      <span className="text-sm font-black text-[#084c27]">
+                      <span className="text-xs sm:text-sm font-black text-[#084c27]">
                         From ₹{minPrice}
                       </span>
                     </div>
-                    <h3 className="mt-3 text-lg font-extrabold text-slate-900">
+                    <h3 className="mt-2 sm:mt-3 text-sm sm:text-lg font-extrabold text-slate-900 leading-snug">
                       {mod.title}
                     </h3>
-                    <p className="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <p className="mt-1 text-[13px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
                       {mod.tagline}
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2">
+                  <div className="mt-3 sm:mt-5 pt-3 sm:pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2">
                     <Link
                       href={`/services/${mod.slug}`}
-                      className="flex-1 text-center rounded-full border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-[#084c27] hover:bg-emerald-100"
+                      className="w-full sm:flex-1 text-center rounded-full border border-emerald-300 bg-emerald-50 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-bold text-[#084c27] hover:bg-emerald-100"
                     >
                       Details &amp; Docs
                     </Link>
                     <Link
                       href={applyHref}
-                      className="flex-1 text-center rounded-full bg-[#0b6e3b] px-3 py-2 text-xs font-bold text-white hover:bg-[#08522a]"
+                      className="w-full sm:flex-1 text-center rounded-full bg-[#0b6e3b] px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-bold text-white hover:bg-[#08522a]"
                     >
                       Apply Online
                     </Link>
@@ -512,7 +514,7 @@ export default function ServicesPage() {
                       </div>
                     </div>
 
-                    <ul className="p-5 space-y-2 text-xs sm:text-sm text-slate-600">
+                    <ul className="p-5 space-y-2 text-sm text-slate-600">
                       {svc.documents.map((d) => (
                         <li key={d} className="flex items-start gap-2">
                           <CheckCircle2 className="h-4 w-4 text-[#0b6e3b] shrink-0 mt-0.5" />
@@ -529,7 +531,7 @@ export default function ServicesPage() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs sm:text-sm font-bold text-[#084c27] hover:bg-[#0b6e3b] hover:text-white hover:border-[#0b6e3b] transition"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-bold text-[#084c27] hover:bg-[#0b6e3b] hover:text-white hover:border-[#0b6e3b] transition"
                     >
                       <MessageCircle className="h-4 w-4" />
                       Inquire on WhatsApp

@@ -110,8 +110,16 @@ export function CustomerPortalClient() {
         if (active) setLoading(false);
       }
     })();
+    const onNavbarLogout = () => {
+      setCustomer(null);
+      setPanOrders([]);
+      setServiceOrders([]);
+      setTickets([]);
+    };
+    window.addEventListener("jt-navbar-logout", onNavbarLogout);
     return () => {
       active = false;
+      window.removeEventListener("jt-navbar-logout", onNavbarLogout);
     };
   }, [loadOrders]);
 
@@ -137,6 +145,7 @@ export function CustomerPortalClient() {
         return;
       }
       setCustomer(data.customer);
+      window.dispatchEvent(new Event("jt-auth-changed"));
       await loadOrders();
     } finally {
       setSubmitting(false);
@@ -167,6 +176,7 @@ export function CustomerPortalClient() {
         return;
       }
       setCustomer(data.customer);
+      window.dispatchEvent(new Event("jt-auth-changed"));
       await loadOrders();
     } finally {
       setSubmitting(false);
@@ -183,6 +193,7 @@ export function CustomerPortalClient() {
     setPanOrders([]);
     setServiceOrders([]);
     setTickets([]);
+    window.dispatchEvent(new Event("jt-auth-changed"));
   }
 
   async function handleCreateTicket(e: React.FormEvent) {
@@ -235,7 +246,7 @@ export function CustomerPortalClient() {
               ? "Customer Account Sign In"
               : "Create Customer Account"}
           </h2>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-sm text-slate-600">
             View all your PAN &amp; Digital Service orders, payment history, and
             download official PDFs.
           </p>
@@ -323,7 +334,7 @@ export function CustomerPortalClient() {
               <div className="font-bold text-amber-950">
                 Demo Customer Account (PAN + Nikah Nama QR + Gumasta):
               </div>
-              <div className="font-mono text-[11px] text-amber-900">
+              <div className="font-mono text-xs text-amber-900">
                 Mobile: 9876543210 | Password: password123
               </div>
               <button
@@ -530,7 +541,7 @@ export function CustomerPortalClient() {
                         <span className="font-mono text-sm font-black text-[#0b6e3b]">
                           {order.orderId}
                         </span>
-                        <span className="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-[#084c27]">
+                        <span className="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-bold text-[#084c27]">
                           {order.moduleTitle}
                         </span>
                       </div>
@@ -656,11 +667,11 @@ export function CustomerPortalClient() {
                           <span className="font-mono text-sm font-black text-[#0e713c]">
                             {order.orderId}
                           </span>
-                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
                             {svc?.formCode || order.serviceType}
                           </span>
                           {order.existingPanNumber && (
-                            <span className="rounded-md bg-amber-100 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-900">
+                            <span className="rounded-md bg-amber-100 px-2 py-0.5 font-mono text-xs font-bold text-amber-900">
                               Existing PAN: {order.existingPanNumber}
                             </span>
                           )}
@@ -807,12 +818,39 @@ export function CustomerPortalClient() {
       )}
 
       {activeTab === "payments" && (
-        <div className="rounded-3xl border border-emerald-200 bg-white p-6 shadow-xs space-y-4">
+        <div className="rounded-3xl border border-emerald-200 bg-white p-4 sm:p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2 text-base font-black text-slate-900">
             <IndianRupee className="h-5 w-5 text-[#0b6e3b]" />
             Payment History
           </div>
-          <div className="overflow-x-auto">
+
+          <div className="md:hidden space-y-3">
+            {allPayments.map((p) => (
+              <div
+                key={p.orderId}
+                className="rounded-2xl border border-emerald-100 bg-[#f9fcfa] p-4 space-y-2 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-bold text-[#0b6e3b]">
+                    {p.orderId}
+                  </span>
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-bold text-[#084c27]">
+                    {p.status}
+                  </span>
+                </div>
+                <div className="font-bold text-sm text-slate-900">{p.title}</div>
+                <div className="flex items-center justify-between text-slate-600 pt-1 border-t border-emerald-100">
+                  <span className="font-mono break-all">Txn: {p.txnId}</span>
+                  <span className="font-black text-sm text-slate-900 shrink-0 ml-2">
+                    ₹{p.amount}
+                  </span>
+                </div>
+                <div className="text-slate-500">Method: {p.method}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="border-b border-emerald-100 text-slate-500">
                 <tr>
