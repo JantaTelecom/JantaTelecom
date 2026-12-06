@@ -85,8 +85,8 @@ export function Footer() {
               Track Order
             </Link>
             <span>|</span>
-            <Link href="/customer" className="hover:text-white">
-              Customer Login
+            <Link href="/services" className="hover:text-white">
+              All Services
             </Link>
             <span>|</span>
             <Link href="/admin" className="hover:text-white">

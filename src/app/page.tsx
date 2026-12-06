@@ -424,7 +424,7 @@ export default function HomePage() {
                 title: "Complete Document Pre-Verification",
                 description:
                   "We carefully verify your Aadhaar Card, PAN Card, School Leaving Certificate, Nikah Nama, Wedding Card, and 4 witness IDs before submission.",
-                href: "/documents",
+                href: "/process#documents",
                 cta: "View Checklist",
               },
               {

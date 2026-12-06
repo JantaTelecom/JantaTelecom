@@ -117,10 +117,10 @@ export default async function ApplyModulePage({
                   Track Application Status
                 </Link>
                 <Link
-                  href="/customer"
+                  href="/services"
                   className="block rounded-xl border border-emerald-200 bg-white px-4 py-2.5 font-bold text-slate-800 hover:bg-emerald-50"
                 >
-                  Customer Login &amp; PDF Download
+                  All 14 Digital Services
                 </Link>
               </div>
 

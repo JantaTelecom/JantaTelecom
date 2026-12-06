@@ -52,7 +52,6 @@ export function GenericServiceWizard({
   const [applicantName, setApplicantName] = useState("");
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
-  const [accountPassword, setAccountPassword] = useState("");
 
   // Dynamic module fields
   const [fieldValues, setFieldValues] = useState<Record<string, string>>(() => {
@@ -149,9 +148,6 @@ export function GenericServiceWizard({
       fd.append("applicantName", applicantName.trim());
       fd.append("mobile", mobile.replace(/\D/g, ""));
       fd.append("email", email.trim());
-      if (accountPassword.trim()) {
-        fd.append("accountPassword", accountPassword.trim());
-      }
       fd.append("paymentMethod", paymentMethod);
       fd.append(
         "paymentTxnId",
@@ -178,7 +174,6 @@ export function GenericServiceWizard({
         throw new Error(data.error || "Failed to submit application.");
       }
       setCreatedOrder(data.order);
-      window.dispatchEvent(new Event("jt-auth-changed"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Submission failed.");
     } finally {
@@ -227,16 +222,16 @@ export function GenericServiceWizard({
 
         <div className="flex flex-wrap justify-center gap-3">
           <Link
-            href="/customer"
+            href={`/track?orderId=${encodeURIComponent(createdOrder.orderId)}&mobile=${encodeURIComponent(createdOrder.mobile)}`}
             className="rounded-full bg-[#0b6e3b] px-6 py-3 text-sm font-bold text-white hover:bg-[#08522a]"
           >
-            Go to Customer Portal
+            Track Order &amp; Download PDF
           </Link>
           <Link
-            href={`/track?orderId=${encodeURIComponent(createdOrder.orderId)}`}
+            href="/services"
             className="rounded-full border border-emerald-300 bg-white px-6 py-3 text-sm font-bold text-[#084c27] hover:bg-emerald-50"
           >
-            Track Order Status
+            Browse All Services
           </Link>
         </div>
       </div>
@@ -423,7 +418,7 @@ export function GenericServiceWizard({
                 />
               </div>
 
-              <div>
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Email Address *
                 </label>
@@ -432,19 +427,6 @@ export function GenericServiceWizard({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0b6e3b] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Customer Portal Password
-                </label>
-                <input
-                  type="password"
-                  value={accountPassword}
-                  onChange={(e) => setAccountPassword(e.target.value)}
-                  placeholder="Min 6 chars (default if blank)"
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0b6e3b] focus:outline-none"
                 />
               </div>

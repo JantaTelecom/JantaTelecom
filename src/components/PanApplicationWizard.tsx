@@ -93,7 +93,6 @@ export function PanApplicationWizard() {
   const [city, setCity] = useState("Mumbai");
   const [stateName, setStateName] = useState("Maharashtra");
   const [pincode, setPincode] = useState("");
-  const [accountPassword, setAccountPassword] = useState("");
 
   // Files
   const [aadhaarFile, setAadhaarFile] = useState<File | null>(null);
@@ -146,9 +145,6 @@ export function PanApplicationWizard() {
       }
       if (pincode.replace(/\D/g, "").length !== 6) {
         return "Please enter a valid 6-digit PIN code.";
-      }
-      if (accountPassword && accountPassword.length < 6) {
-        return "Customer account password must be at least 6 characters (or leave blank for default).";
       }
     }
 
@@ -203,9 +199,6 @@ export function PanApplicationWizard() {
       fd.append("city", city.trim());
       fd.append("state", stateName.trim());
       fd.append("pincode", pincode.replace(/\D/g, ""));
-      if (accountPassword.trim()) {
-        fd.append("accountPassword", accountPassword.trim());
-      }
 
       if (serviceConfig.requiresExistingPan) {
         fd.append("existingPanNumber", existingPanNumber.trim().toUpperCase());
@@ -241,7 +234,6 @@ export function PanApplicationWizard() {
       }
 
       setCreatedOrder(data.order);
-      window.dispatchEvent(new Event("jt-auth-changed"));
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong during submission."
@@ -300,23 +292,23 @@ export function PanApplicationWizard() {
           <p>
             2. Once your Acknowledgement Slip PDF is uploaded, you will receive an{" "}
             <strong>automatic WhatsApp notification</strong> on +91{" "}
-            {createdOrder.mobile}, and you can download the PDF anytime from your
-            Customer Account.
+            {createdOrder.mobile}, and you can download the PDF directly via{" "}
+            <strong>Track Order</strong> using your Order ID &amp; mobile number.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link
-            href="/customer"
+            href={`/track?orderId=${encodeURIComponent(createdOrder.orderId)}&mobile=${encodeURIComponent(createdOrder.mobile)}`}
             className="inline-flex items-center rounded-xl bg-[#0e713c] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#08522a] transition"
           >
-            Go to Customer Portal
+            Track Order &amp; Download Slip
           </Link>
           <Link
-            href={`/track?orderId=${encodeURIComponent(createdOrder.orderId)}`}
+            href="/services"
             className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-white px-5 py-3 text-sm font-bold text-[#0e713c] hover:bg-emerald-50 transition"
           >
-            Track This Order
+            View All Services
           </Link>
         </div>
       </div>
@@ -677,7 +669,7 @@ export function PanApplicationWizard() {
                 />
               </div>
 
-              <div>
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Email Address *
                 </label>
@@ -686,19 +678,6 @@ export function PanApplicationWizard() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="e-PAN & updates delivered here"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0e713c] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Create Customer Portal Password
-                </label>
-                <input
-                  type="password"
-                  value={accountPassword}
-                  onChange={(e) => setAccountPassword(e.target.value)}
-                  placeholder="Min 6 chars (to download slip later)"
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0e713c] focus:outline-none"
                 />
               </div>

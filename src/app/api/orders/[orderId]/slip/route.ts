@@ -5,7 +5,7 @@ import { getOrderByOrderId } from "@/lib/db";
 import { resolveStoredFile } from "@/lib/storage";
 
 export async function GET(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ orderId: string }> }
 ) {
   const { orderId } = await context.params;
@@ -14,14 +14,20 @@ export async function GET(
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
 
+  const { searchParams } = new URL(req.url);
+  const mobileParam = (searchParams.get("mobile") || "").replace(/\D/g, "");
+  const mobileMatch = mobileParam.length === 10 && mobileParam === order.mobile;
+
   const admin = await getAdminSession();
   const customer = await getCustomerSession();
   const isAuthorized =
-    Boolean(admin) || (Boolean(customer) && customer!.customerId === order.customerId);
+    Boolean(admin) ||
+    mobileMatch ||
+    (Boolean(customer) && customer!.customerId === order.customerId);
 
   if (!isAuthorized) {
     return NextResponse.json(
-      { error: "Please log in to your customer account to download your slip." },
+      { error: "Enter your registered 10-digit mobile number on Track Order to download your slip." },
       { status: 401 }
     );
   }

@@ -56,11 +56,11 @@ export default function ApplyPanPage() {
                     Track Order Status
                   </Link>
                   <Link
-                    href="/customer"
+                    href="/services"
                     className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-5 py-2 text-xs sm:text-sm font-bold text-[#084c27] hover:bg-emerald-100 transition"
                   >
                     <FileCheck2 className="h-4 w-4 text-[#0b6e3b]" />
-                    Customer Slip Download
+                    All 14 Digital Services
                   </Link>
                   <Link
                     href="/admin"
@@ -155,10 +155,10 @@ export default function ApplyPanPage() {
                     <Search className="h-4 w-4 text-[#0b6e3b]" />
                   </Link>
                   <Link
-                    href="/customer"
+                    href="/services"
                     className="rounded-xl border border-emerald-200 bg-white px-4 py-3 font-bold text-slate-800 hover:bg-emerald-50 transition flex items-center justify-between"
                   >
-                    <span>Customer Login &amp; Slip PDF</span>
+                    <span>All 14 Digital Services</span>
                     <FileCheck2 className="h-4 w-4 text-[#0b6e3b]" />
                   </Link>
                   <Link

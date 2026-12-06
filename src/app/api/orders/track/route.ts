@@ -50,8 +50,10 @@ export async function GET(req: Request) {
         createdAt: panOrder.createdAt,
         updatedAt: panOrder.updatedAt,
         adminNotes: panOrder.adminNotes,
-        canDownloadDirectly: Boolean(isOwner),
-        downloadUrl: `/api/orders/${encodeURIComponent(panOrder.orderId)}/slip`,
+        canDownloadDirectly: Boolean(isOwner || fullMobileMatch),
+        downloadUrl: `/api/orders/${encodeURIComponent(panOrder.orderId)}/slip${
+          fullMobileMatch ? `?mobile=${encodeURIComponent(mobile)}` : ""
+        }`,
         mobileHint: `******${panOrder.mobile.slice(-4)}`,
         mobileVerified: Boolean(isOwner || mobileVerified),
         events,
@@ -86,8 +88,10 @@ export async function GET(req: Request) {
         createdAt: svcOrder.createdAt,
         updatedAt: svcOrder.updatedAt,
         adminNotes: svcOrder.adminNotes,
-        canDownloadDirectly: Boolean(isOwner),
-        downloadUrl: `/api/service-orders/${encodeURIComponent(svcOrder.orderId)}/pdf`,
+        canDownloadDirectly: Boolean(isOwner || fullMobileMatch),
+        downloadUrl: `/api/service-orders/${encodeURIComponent(svcOrder.orderId)}/pdf${
+          fullMobileMatch ? `?mobile=${encodeURIComponent(mobile)}` : ""
+        }`,
         mobileHint: `******${svcOrder.mobile.slice(-4)}`,
         mobileVerified: Boolean(isOwner || mobileVerified),
         events,

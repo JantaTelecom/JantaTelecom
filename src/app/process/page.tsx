@@ -2,18 +2,23 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Award,
+  Camera,
+  Check,
   CheckCircle2,
   ClipboardCheck,
   CreditCard,
   FileCheck2,
   FileText,
+  Lock,
   MessageCircle,
+  PenTool,
   Phone,
   Search,
   Settings,
   ShieldCheck,
   UploadCloud,
   UserCheck,
+  Users,
   Zap,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -63,9 +68,16 @@ export default function ProcessPage() {
                     <ClipboardCheck className="h-4 w-4" />
                     Document Checklist
                   </Link>
+                  <a
+                    href="#documents"
+                    className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-5 py-2.5 text-sm font-bold text-[#084c27] hover:bg-emerald-100 transition"
+                  >
+                    <FileCheck2 className="h-4 w-4 text-[#0b6e3b]" />
+                    Required Documents
+                  </a>
                   <Link
                     href="/track"
-                    className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-5 py-2.5 text-sm font-bold text-[#084c27] hover:bg-emerald-100 transition"
+                    className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-5 py-2.5 text-sm font-bold text-[#084c27] hover:bg-emerald-50 transition"
                   >
                     <Search className="h-4 w-4 text-[#0b6e3b]" />
                     Track Order
@@ -341,12 +353,262 @@ export default function ProcessPage() {
               >
                 <Search className="h-4 w-4" /> Track Existing Order
               </Link>
-              <Link
-                href="/customer"
+              <a
+                href="#documents"
                 className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-white px-5 py-2.5 text-sm font-bold text-[#084c27] hover:bg-emerald-50"
               >
-                <ShieldCheck className="h-4 w-4" /> Customer Slip Download
-              </Link>
+                <ShieldCheck className="h-4 w-4" /> View Required Documents
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* MERGED REQUIRED DOCUMENTS CHECKLIST (Marriage Certificate + Online PAN) */}
+        <section id="documents" className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="h-px flex-1 bg-emerald-200" />
+            <h2 className="text-xl sm:text-2xl font-black text-[#0c2d1b] text-center">
+              Marriage Certificate — Required Documents
+            </h2>
+            <div className="h-px flex-1 bg-emerald-200" />
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            {/* Husband & Wife */}
+            <div className="rounded-3xl border border-emerald-200 bg-white shadow-xs overflow-hidden flex flex-col">
+              <div className="bg-gradient-to-r from-[#e2f2e6] to-[#eef8f0] px-6 py-4 border-b border-emerald-100 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0b6e3b] shadow-2xs">
+                  <Users className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-base text-[#0d2e1c]">
+                    Husband &amp; Wife
+                  </h3>
+                  <div className="text-xs font-semibold text-emerald-700">
+                    Both Applicants Identity &amp; Age Proof
+                  </div>
+                </div>
+              </div>
+              <ul className="p-6 space-y-3 text-sm text-slate-700 flex-1">
+                {[
+                  {
+                    doc: "Aadhaar Card",
+                    note: "Original + clear photocopy of both partners",
+                  },
+                  {
+                    doc: "PAN Card",
+                    note: "Required for identity & name verification",
+                  },
+                  {
+                    doc: "School Leaving Certificate",
+                    note: "Or Birth Certificate / Passport for DOB proof",
+                  },
+                ].map((item) => (
+                  <li key={item.doc} className="flex items-start gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 text-[#0b6e3b] shrink-0 mt-1" />
+                    <div>
+                      <div className="font-bold text-slate-900">{item.doc}</div>
+                      <div className="text-xs text-slate-500">{item.note}</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* 4 Witnesses */}
+            <div className="rounded-3xl border border-emerald-200 bg-white shadow-xs overflow-hidden flex flex-col">
+              <div className="bg-gradient-to-r from-[#e2f2e6] to-[#eef8f0] px-6 py-4 border-b border-emerald-100 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0b6e3b] shadow-2xs">
+                  <UserCheck className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-base text-[#0d2e1c]">
+                    4 Witnesses
+                  </h3>
+                  <div className="text-xs font-semibold text-emerald-700">
+                    Mandatory Witness Verification
+                  </div>
+                </div>
+              </div>
+              <ul className="p-6 space-y-3 text-sm text-slate-700 flex-1">
+                {[
+                  {
+                    doc: "Aadhaar Card Copy of All 4 Witnesses",
+                    note: "Clear front & back copies of all 4 adult witnesses",
+                  },
+                  {
+                    doc: "Witness Sign-off at Appointment",
+                    note: "Witnesses appear briefly during registrar verification",
+                  },
+                  {
+                    doc: "Pre-Check Available",
+                    note: "Share photos on WhatsApp before visiting Wadala",
+                  },
+                ].map((item) => (
+                  <li key={item.doc} className="flex items-start gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 text-[#0b6e3b] shrink-0 mt-1" />
+                    <div>
+                      <div className="font-bold text-slate-900">{item.doc}</div>
+                      <div className="text-xs text-slate-500">{item.note}</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Additional Documents */}
+            <div className="rounded-3xl border border-emerald-200 bg-white shadow-xs overflow-hidden flex flex-col">
+              <div className="bg-gradient-to-r from-[#e2f2e6] to-[#eef8f0] px-6 py-4 border-b border-emerald-100 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0b6e3b] shadow-2xs">
+                  <FileCheck2 className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-base text-[#0d2e1c]">
+                    Additional Documents
+                  </h3>
+                  <div className="text-xs font-semibold text-emerald-700">
+                    Ceremony &amp; Marriage Proof
+                  </div>
+                </div>
+              </div>
+              <ul className="p-6 space-y-3 text-sm text-slate-700 flex-1">
+                {[
+                  {
+                    doc: "Nikah Nama / Religious Certificate",
+                    note: "Official proof of solemnized marriage",
+                  },
+                  {
+                    doc: "Wedding Invitation Card",
+                    note: "Printed wedding card showing date & venue",
+                  },
+                  {
+                    doc: "Passport Photos & Marriage Photo",
+                    note: "Recent joint ceremony photo for registration file",
+                  },
+                ].map((item) => (
+                  <li key={item.doc} className="flex items-start gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 text-[#0b6e3b] shrink-0 mt-1" />
+                    <div>
+                      <div className="font-bold text-slate-900">{item.doc}</div>
+                      <div className="text-xs text-slate-500">{item.note}</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-emerald-200 bg-white p-6 sm:p-8 shadow-sm space-y-7">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-emerald-100 pb-6">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 border border-emerald-200 px-3 py-1 text-xs font-extrabold text-[#084c27]">
+                  <CreditCard className="h-3.5 w-3.5" />
+                  Online PAN Card Upload Checklist
+                </span>
+                <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-black text-[#082d1a]">
+                  Documents for New PAN &amp; PAN Correction
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Upload files in JPG, PNG, WebP, or PDF format (up to 5MB each)
+                  directly inside our online application wizard.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href="/apply/pan?type=NEW_PAN"
+                  className="rounded-full bg-[#0b6e3b] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#08522a]"
+                >
+                  Apply New PAN
+                </Link>
+                <Link
+                  href="/apply/pan?type=PAN_CORRECTION"
+                  className="rounded-full border-2 border-[#0b6e3b] bg-white px-5 py-2 text-sm font-bold text-[#0b6e3b] hover:bg-emerald-50"
+                >
+                  Apply PAN Correction
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid gap-5 lg:grid-cols-2">
+              <div className="rounded-2xl border border-emerald-200 bg-[#f8fcfa] p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-black text-[#084c27]">
+                    New PAN Card (Form 49A)
+                  </h3>
+                  <span className="rounded-full bg-white border border-emerald-200 px-3 py-0.5 text-xs font-bold text-[#0b6e3b] shrink-0">
+                    3 Required Files
+                  </span>
+                </div>
+                <div className="space-y-3 text-sm">
+                  {[
+                    {
+                      icon: FileText,
+                      title: "1. Aadhaar Card (Front & Back)",
+                      desc: "Clear scan or combined PDF showing full 12-digit Aadhaar number, DOB, and address.",
+                    },
+                    {
+                      icon: Camera,
+                      title: "2. Recent Passport Photograph",
+                      desc: "Clear front-facing color photograph against a light background (JPG/PNG).",
+                    },
+                    {
+                      icon: PenTool,
+                      title: "3. Applicant Signature",
+                      desc: "Sign cleanly with black or blue ink on plain white paper and upload a cropped photo.",
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.title}
+                      className="flex items-start gap-3 rounded-xl bg-white border border-emerald-100 p-3.5"
+                    >
+                      <item.icon className="h-5 w-5 text-[#0b6e3b] shrink-0 mt-0.5" />
+                      <div>
+                        <div className="font-bold text-slate-900">{item.title}</div>
+                        <p className="text-xs text-slate-600 mt-0.5">{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-amber-200 bg-[#fffdf5] p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-black text-amber-950">
+                    PAN Correction / Reprint (CSF)
+                  </h3>
+                  <span className="rounded-full bg-white border border-amber-200 px-3 py-0.5 text-xs font-bold text-amber-900 shrink-0">
+                    All New PAN Docs + Existing PAN
+                  </span>
+                </div>
+                <ul className="space-y-3 text-sm text-slate-700">
+                  {[
+                    "Aadhaar Card copy matching the corrected Name, DOB, or Address",
+                    "Recent Passport Size Photograph & clear Signature on white paper",
+                    "Existing 10-character PAN Number (mandatory in Step 1)",
+                    "Copy of Existing PAN Card / supporting proof (recommended)",
+                    "Select specific fields to update: Name, Father's Name, DOB, Gender, or Photo & Signature",
+                  ].map((pt) => (
+                    <li key={pt} className="flex items-start gap-2.5">
+                      <Check className="h-4 w-4 text-[#0b6e3b] shrink-0 mt-1" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#084c27]">
+              <div className="flex items-center gap-2.5 font-semibold">
+                <Lock className="h-5 w-5 text-[#0b6e3b] shrink-0" />
+                <span>
+                  All uploaded KYC documents are stored in Janta Telecom&apos;s
+                  private vault and are accessible only to our authorized admin
+                  operator.
+                </span>
+              </div>
+              <span className="font-mono text-xs font-bold bg-white border border-emerald-200 rounded-full px-3 py-1 shrink-0">
+                JPG • PNG • WebP • PDF (Max 5MB)
+              </span>
             </div>
           </div>
         </section>

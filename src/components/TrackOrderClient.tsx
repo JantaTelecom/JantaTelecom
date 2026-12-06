@@ -7,7 +7,6 @@ import {
   AlertCircle,
   Download,
   FileCheck2,
-  Lock,
   QrCode,
   Search,
 } from "lucide-react";
@@ -41,9 +40,10 @@ interface TrackingPayload {
 export function TrackOrderClient() {
   const searchParams = useSearchParams();
   const initialId = searchParams.get("orderId") || "";
+  const initialMobile = searchParams.get("mobile") || "";
 
   const [orderId, setOrderId] = useState(initialId);
-  const [mobile, setMobile] = useState("");
+  const [mobile, setMobile] = useState(initialMobile);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TrackingPayload | null>(null);
@@ -77,6 +77,7 @@ export function TrackOrderClient() {
     if (!initialId) return;
     let active = true;
     const qs = new URLSearchParams({ orderId: initialId.trim() });
+    if (initialMobile.trim()) qs.set("mobile", initialMobile.trim());
     fetch(`/api/orders/track?${qs.toString()}`)
       .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
       .then(({ ok, data }) => {
@@ -96,7 +97,7 @@ export function TrackOrderClient() {
     return () => {
       active = false;
     };
-  }, [initialId]);
+  }, [initialId, initialMobile]);
 
   function mapToTimelineStatus(raw: string): OrderStatus {
     if (raw in ORDER_STATUS_META) return raw as OrderStatus;
@@ -266,13 +267,13 @@ export function TrackOrderClient() {
                   </div>
                   <div className="text-xs text-emerald-800 mt-0.5">
                     {result.canDownloadDirectly
-                      ? "You are signed in as the applicant. Download your PDF directly."
-                      : "Log in to your Customer Account to securely download your PDF."}
+                      ? "Your mobile/order is verified. Download your official PDF directly."
+                      : "Enter your 10-digit applicant mobile number above and click Track Order to download your PDF."}
                   </div>
                 </div>
               </div>
 
-              {result.canDownloadDirectly ? (
+              {result.canDownloadDirectly && (
                 <a
                   href={
                     result.downloadUrl ||
@@ -283,14 +284,6 @@ export function TrackOrderClient() {
                   <Download className="h-4 w-4" />
                   Download PDF
                 </a>
-              ) : (
-                <Link
-                  href="/customer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0e713c] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#08522a] transition shrink-0"
-                >
-                  <Lock className="h-4 w-4" />
-                  Customer Login to Download
-                </Link>
               )}
             </div>
           )}

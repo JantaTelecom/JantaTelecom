@@ -245,7 +245,7 @@ export default function AboutPage() {
               </div>
               <div className="pt-5">
                 <Link
-                  href="/documents"
+                  href="/process#documents"
                   className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-5 py-2 text-sm font-bold text-[#084c27] hover:bg-emerald-100"
                 >
                   Check Required Documents
