@@ -142,7 +142,7 @@ export function Navbar() {
     pathname.startsWith("/admin");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-emerald-100/90 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-emerald-100/90 bg-white/95 backdrop-blur-md shadow-2xs">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8 py-2.5">
         <Link href="/" className="min-w-0 flex-1 lg:flex-initial lg:shrink-0">
           <JantaLogo compact />
