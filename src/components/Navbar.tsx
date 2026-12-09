@@ -19,8 +19,6 @@ const PAN_MENU_ITEMS = [
   { href: "/apply/pan?type=PAN_CORRECTION", label: "PAN Correction / Update" },
   { href: "/apply/nikah-nama", label: "Nikah Nama (QR Verified)" },
   { href: "/services", label: "All 14 Digital Services" },
-  { href: "/track", label: "Track Order & Slip PDF" },
-  { href: "/admin", label: "Common Admin Panel" },
 ];
 
 const ACTIVE_PILL_CLASS =
@@ -39,10 +37,7 @@ export function Navbar() {
     }, 120);
   };
 
-  const isPanRoute =
-    pathname.startsWith("/apply") ||
-    pathname.startsWith("/track") ||
-    pathname.startsWith("/admin");
+  const isPanRoute = pathname.startsWith("/apply");
 
   return (
     <header className="sticky top-0 z-40 border-b border-emerald-100/90 bg-white/95 backdrop-blur-md shadow-2xs">

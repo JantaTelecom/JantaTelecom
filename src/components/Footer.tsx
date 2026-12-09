@@ -81,16 +81,8 @@ export function Footer() {
               Online PAN Portal
             </Link>
             <span>|</span>
-            <Link href="/track" className="hover:text-white">
-              Track Order
-            </Link>
-            <span>|</span>
             <Link href="/services" className="hover:text-white">
               All Services
-            </Link>
-            <span>|</span>
-            <Link href="/admin" className="hover:text-white">
-              Admin
             </Link>
           </div>
           <span className="text-emerald-200">
