@@ -1,6 +1,10 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { getCustomerSession, setCustomerSession } from "@/lib/auth";
+import {
+  createOrderDocToken,
+  getCustomerSession,
+  setCustomerSession,
+} from "@/lib/auth";
 import {
   createOrGetCustomer,
   createServiceOrder,
@@ -86,12 +90,6 @@ export async function POST(req: Request) {
 
     for (const up of mod.uploadFields) {
       const file = formData.get(`file_${up.key}`);
-      if (up.required && (!(file instanceof File) || file.size === 0)) {
-        return NextResponse.json(
-          { error: `Please upload "${up.label.replace(" *", "")}".` },
-          { status: 400 }
-        );
-      }
       if (file instanceof File && file.size > 0) {
         const saved = await saveGenericOrderFile({
           orderId,
@@ -147,7 +145,8 @@ export async function POST(req: Request) {
       paymentTxnId,
     });
 
-    return NextResponse.json({ order }, { status: 201 });
+    const docToken = createOrderDocToken(order.orderId);
+    return NextResponse.json({ order, docToken }, { status: 201 });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to submit order." },

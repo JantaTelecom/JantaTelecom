@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import { NextResponse } from "next/server";
-import { getAdminSession, getCustomerSession } from "@/lib/auth";
+import {
+  getAdminSession,
+  getCustomerSession,
+  verifyOrderDocToken,
+} from "@/lib/auth";
 import { getOrderByOrderId } from "@/lib/db";
 import { getMimeFromFilename, resolveStoredFile } from "@/lib/storage";
 import type { DocumentKind } from "@/lib/types";
@@ -15,10 +19,16 @@ export async function GET(
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
 
+  const { searchParams } = new URL(req.url);
+  const docToken = searchParams.get("token");
+  const hasDocToken = verifyOrderDocToken(docToken, orderId);
+
   const admin = await getAdminSession();
   const customer = await getCustomerSession();
   const isAuthorized =
-    Boolean(admin) || (Boolean(customer) && customer!.customerId === order.customerId);
+    Boolean(admin) ||
+    hasDocToken ||
+    (Boolean(customer) && customer!.customerId === order.customerId);
 
   if (!isAuthorized) {
     return NextResponse.json({ error: "Unauthorized document access." }, { status: 401 });
@@ -57,7 +67,6 @@ export async function GET(
     return NextResponse.json({ error: "Document file missing on disk." }, { status: 404 });
   }
 
-  const { searchParams } = new URL(req.url);
   const inline = searchParams.get("inline") === "1";
   const buffer = fs.readFileSync(fullPath);
   const mime = getMimeFromFilename(docName);

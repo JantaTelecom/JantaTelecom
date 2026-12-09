@@ -2,15 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
-  Award,
   CheckCircle2,
   CreditCard,
   FileCheck2,
   Lock,
   MessageCircle,
   Phone,
-  Search,
-  ShieldCheck,
   UserCheck,
   Zap,
 } from "lucide-react";
@@ -41,33 +38,19 @@ export default function ApplyPanPage() {
                 </h1>
 
                 <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
-                  Complete your PAN application in 4 quick steps—upload Aadhaar,
-                  photograph &amp; signature, pay securely online, receive an
-                  automatic Order ID, and download your official Acknowledgement Slip
-                  PDF with automatic WhatsApp updates.
+                  Complete your PAN application in 3 quick steps—fill your details,
+                  review &amp; submit directly on WhatsApp with all form info, and
+                  send your Aadhaar, photograph &amp; signature photos right inside
+                  WhatsApp.
                 </p>
 
                 <div className="flex flex-wrap gap-2.5 pt-1">
-                  <Link
-                    href="/track"
-                    className="inline-flex items-center gap-2 rounded-full border-2 border-[#0b6e3b] bg-white px-5 py-2 text-xs sm:text-sm font-bold text-[#0b6e3b] hover:bg-emerald-50 transition"
-                  >
-                    <Search className="h-4 w-4" />
-                    Track Order Status
-                  </Link>
                   <Link
                     href="/services"
                     className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-5 py-2 text-xs sm:text-sm font-bold text-[#084c27] hover:bg-emerald-100 transition"
                   >
                     <FileCheck2 className="h-4 w-4 text-[#0b6e3b]" />
                     All 14 Digital Services
-                  </Link>
-                  <Link
-                    href="/admin"
-                    className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-5 py-2 text-xs sm:text-sm font-bold text-amber-950 hover:bg-amber-100 transition"
-                  >
-                    <ShieldCheck className="h-4 w-4 text-amber-700" />
-                    Admin Portal
                   </Link>
                 </div>
 
@@ -138,39 +121,8 @@ export default function ApplyPanPage() {
               </Suspense>
             </div>
 
-            {/* Sticky Guidance & Portal Shortcuts Sidebar */}
+            {/* Sticky Guidance Sidebar */}
             <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
-              {/* Quick Portal Links */}
-              <div className="rounded-3xl border border-emerald-200 bg-white p-5 shadow-xs space-y-3.5">
-                <div className="flex items-center gap-2 text-sm font-black text-[#084c27]">
-                  <Award className="h-4 w-4 text-[#0b6e3b]" />
-                  PAN Portal Quick Actions
-                </div>
-                <div className="grid gap-2.5 text-xs">
-                  <Link
-                    href="/track"
-                    className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 font-bold text-[#084c27] hover:bg-emerald-100 transition flex items-center justify-between"
-                  >
-                    <span>Track Order by Order ID</span>
-                    <Search className="h-4 w-4 text-[#0b6e3b]" />
-                  </Link>
-                  <Link
-                    href="/services"
-                    className="rounded-xl border border-emerald-200 bg-white px-4 py-3 font-bold text-slate-800 hover:bg-emerald-50 transition flex items-center justify-between"
-                  >
-                    <span>All 14 Digital Services</span>
-                    <FileCheck2 className="h-4 w-4 text-[#0b6e3b]" />
-                  </Link>
-                  <Link
-                    href="/admin"
-                    className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 font-bold text-amber-950 hover:bg-amber-100 transition flex items-center justify-between"
-                  >
-                    <span>Admin Processing Dashboard</span>
-                    <ShieldCheck className="h-4 w-4 text-amber-800" />
-                  </Link>
-                </div>
-              </div>
-
               {/* Documents Required Reminder */}
               <div className="rounded-3xl border border-emerald-200 bg-white p-5 shadow-xs space-y-3">
                 <div className="text-sm font-black text-[#084c27]">

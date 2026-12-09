@@ -1,22 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   AlertCircle,
-  CheckCircle2,
-  CreditCard,
-  FileCheck2,
-  Lock,
-  QrCode,
+  MessageCircle,
   RefreshCw,
   ShieldCheck,
-  Smartphone,
-  UploadCloud,
 } from "lucide-react";
 import {
   CORRECTION_FIELD_LABELS,
+  JANTA_CONTACT,
   PAN_SERVICES,
 } from "@/lib/constants";
 import type {
@@ -29,8 +23,7 @@ import type {
 const STEP_TITLES = [
   "Service Type",
   "Personal Details",
-  "Document Upload",
-  "Online Payment",
+  "Review & Submit",
 ];
 
 const ALL_PAN_TYPES: PanServiceType[] = [
@@ -94,18 +87,9 @@ export function PanApplicationWizard() {
   const [stateName, setStateName] = useState("Maharashtra");
   const [pincode, setPincode] = useState("");
 
-  // Files
-  const [aadhaarFile, setAadhaarFile] = useState<File | null>(null);
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
-  const [signatureFile, setSignatureFile] = useState<File | null>(null);
-  const [existingPanFile, setExistingPanFile] = useState<File | null>(null);
-
-  // Payment & Submission
-  const [paymentMethod, setPaymentMethod] = useState("UPI (GPay / PhonePe / Paytm)");
-  const [upiId, setUpiId] = useState("");
+  // Submission & WhatsApp Redirect
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [createdOrder, setCreatedOrder] = useState<PanOrder | null>(null);
 
   const serviceConfig = PAN_SERVICES[serviceType];
 
@@ -148,12 +132,6 @@ export function PanApplicationWizard() {
       }
     }
 
-    if (targetStep === 2) {
-      if (!aadhaarFile) return "Please upload your Aadhaar Card copy.";
-      if (!photoFile) return "Please upload a passport-size photograph.";
-      if (!signatureFile) return "Please upload your signature image.";
-    }
-
     return null;
   }
 
@@ -167,12 +145,64 @@ export function PanApplicationWizard() {
     if (!nameOnPan && fullName) {
       setNameOnPan(fullName.trim().toUpperCase());
     }
-    setStep((s) => Math.min(s + 1, 3));
+    setStep((s) => Math.min(s + 1, 2));
+  }
+
+  function buildPanWhatsAppUrl(orderId: string): string {
+    const cleanMobile = mobile.replace(/\D/g, "");
+    const cleanAadhaar = aadhaarNumber.replace(/\D/g, "");
+    const cleanPin = pincode.replace(/\D/g, "");
+
+    const lines = [
+      `*JANTA TELECOM - PAN APPLICATION*`,
+      ``,
+      `*Order ID:* ${orderId}`,
+      `*Service:* ${serviceConfig.title} (${serviceConfig.formCode})`,
+      `*Total Fee:* ₹${serviceConfig.fee} (Govt ₹${serviceConfig.govtFee} + Service ₹${serviceConfig.serviceCharge})`,
+      ``,
+      `*Applicant Name:* ${fullName.trim()}`,
+      `*Name on PAN:* ${(nameOnPan || fullName).trim().toUpperCase()}`,
+      `*Father's Name:* ${fatherName.trim()}`,
+      motherName.trim() ? `*Mother's Name:* ${motherName.trim()}` : null,
+      `*Date of Birth:* ${dob}`,
+      `*Gender:* ${gender}`,
+      `*Aadhaar Number:* ${cleanAadhaar}`,
+      `*Mobile:* +91 ${cleanMobile}`,
+      `*Email:* ${email.trim()}`,
+      `*Address:* ${addressLine.trim()}, ${city.trim()}, ${stateName.trim()} - ${cleanPin}`,
+      serviceConfig.requiresExistingPan
+        ? `*Existing PAN:* ${existingPanNumber.trim().toUpperCase()}`
+        : null,
+      serviceType === "PAN_CORRECTION" && correctionFields.length > 0
+        ? `*Correction Fields:* ${correctionFields.map((f) => CORRECTION_FIELD_LABELS[f]).join(", ")}`
+        : null,
+      serviceType === "PAN_CORRECTION" && correctedName.trim()
+        ? `*Corrected Name:* ${correctedName.trim()}`
+        : null,
+      serviceType === "PAN_CORRECTION" && correctedFatherName.trim()
+        ? `*Corrected Father's Name:* ${correctedFatherName.trim()}`
+        : null,
+      serviceType === "PAN_CORRECTION" && correctedDob.trim()
+        ? `*Corrected DOB:* ${correctedDob.trim()}`
+        : null,
+      serviceType === "PAN_CORRECTION" && correctedGender.trim()
+        ? `*Corrected Gender:* ${correctedGender.trim()}`
+        : null,
+      serviceType === "PAN_CORRECTION" && correctionReason.trim()
+        ? `*Correction Remarks:* ${correctionReason.trim()}`
+        : null,
+      ``,
+      `*Documents:* Sharing Aadhaar Card, Photograph & Signature images directly in this WhatsApp chat.`,
+    ].filter((x): x is string => Boolean(x));
+
+    return `https://wa.me/${JANTA_CONTACT.primaryWhatsapp}?text=${encodeURIComponent(
+      lines.join("\n")
+    )}`;
   }
 
   async function handlePayAndSubmit() {
     setError(null);
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       const err = validateStep(i);
       if (err) {
         setError(err);
@@ -212,114 +242,37 @@ export function PanApplicationWizard() {
         fd.append("correctionReason", correctionReason.trim());
       }
 
-      if (aadhaarFile) fd.append("aadhaarDoc", aadhaarFile);
-      if (photoFile) fd.append("photoDoc", photoFile);
-      if (signatureFile) fd.append("signatureDoc", signatureFile);
-      if (existingPanFile) fd.append("existingPanDoc", existingPanFile);
-
-      const txnId = `PAY-JT-${Math.floor(100000 + Math.random() * 900000)}`;
-      fd.append(
-        "paymentMethod",
-        upiId.trim() ? `${paymentMethod} (${upiId.trim()})` : paymentMethod
-      );
+      const txnId = `WA-PAN-${Math.floor(100000 + Math.random() * 900000)}`;
+      fd.append("paymentMethod", "WhatsApp Submission");
       fd.append("paymentTxnId", txnId);
 
       const res = await fetch("/api/orders", {
         method: "POST",
         body: fd,
       });
-      const data = (await res.json()) as { order?: PanOrder; error?: string };
+      const data = (await res.json()) as {
+        order?: PanOrder;
+        error?: string;
+      };
       if (!res.ok || !data.order) {
         throw new Error(data.error || "Failed to submit PAN application.");
       }
 
-      setCreatedOrder(data.order);
+      const waUrl = buildPanWhatsAppUrl(data.order.orderId);
+      window.location.assign(waUrl);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong during submission."
       );
-    } finally {
       setSubmitting(false);
     }
-  }
-
-  if (createdOrder) {
-    return (
-      <div className="mx-auto max-w-2xl rounded-3xl border border-emerald-200 bg-white p-8 shadow-lg text-center space-y-6">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-[#0e713c]">
-          <CheckCircle2 className="h-9 w-9" />
-        </div>
-
-        <div>
-          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-[#084c27]">
-            Payment Confirmed &amp; Application Submitted
-          </span>
-          <h2 className="mt-3 text-2xl sm:text-3xl font-black text-slate-900">
-            Order Generated Successfully!
-          </h2>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Your {PAN_SERVICES[createdOrder.serviceType].title} order has been
-            received by Janta Telecom. Save your Order ID below to track status.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/70 p-5">
-          <div className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-            Automatic Order ID
-          </div>
-          <div className="mt-1 font-mono text-2xl sm:text-3xl font-black text-[#084c27] tracking-wide">
-            {createdOrder.orderId}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-700">
-            <span>
-              <strong>Paid:</strong> ₹{createdOrder.feeAmount}
-            </span>
-            <span>
-              <strong>Txn ID:</strong> {createdOrder.paymentTxnId}
-            </span>
-            <span>
-              <strong>WhatsApp Mobile:</strong> +91 {createdOrder.mobile}
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-left text-xs text-amber-950 space-y-1">
-          <div className="font-bold">What happens next?</div>
-          <p>
-            1. Our operator verifies your Aadhaar, Photo &amp; Signature and processes
-            your form via our authorized PAN provider (Protean / UTIITSL).
-          </p>
-          <p>
-            2. Once your Acknowledgement Slip PDF is uploaded, you will receive an{" "}
-            <strong>automatic WhatsApp notification</strong> on +91{" "}
-            {createdOrder.mobile}, and you can download the PDF directly via{" "}
-            <strong>Track Order</strong> using your Order ID &amp; mobile number.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Link
-            href={`/track?orderId=${encodeURIComponent(createdOrder.orderId)}&mobile=${encodeURIComponent(createdOrder.mobile)}`}
-            className="inline-flex items-center rounded-xl bg-[#0e713c] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#08522a] transition"
-          >
-            Track Order &amp; Download Slip
-          </Link>
-          <Link
-            href="/services"
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-white px-5 py-3 text-sm font-bold text-[#0e713c] hover:bg-emerald-50 transition"
-          >
-            View All Services
-          </Link>
-        </div>
-      </div>
-    );
   }
 
   return (
     <div className="w-full space-y-6">
       {/* Progress Header */}
       <div className="rounded-2xl border border-emerald-200 bg-white p-4 sm:p-5 shadow-xs">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {STEP_TITLES.map((title, idx) => {
             const active = idx === step;
             const completed = idx < step;
@@ -735,74 +688,17 @@ export function PanApplicationWizard() {
           </div>
         )}
 
-        {/* STEP 3: Document Uploads */}
+        {/* STEP 3: Review & Submit on WhatsApp */}
         {step === 2 && (
           <div className="space-y-6">
             <div>
               <h2 className="text-xl font-black text-slate-900">
-                3. Upload Required KYC Documents
+                3. Review &amp; Submit Application
               </h2>
               <p className="text-sm text-slate-600 mt-1">
-                Upload clear scans or photos of your Aadhaar Card, Photograph, and
-                Signature (JPG, PNG, WebP, or PDF up to 5MB each).
-              </p>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FileUploadCard
-                label="Aadhaar Card (Front & Back) *"
-                hint="PDF, JPG, or PNG"
-                accept="image/*,application/pdf"
-                file={aadhaarFile}
-                onSelect={setAadhaarFile}
-              />
-              <FileUploadCard
-                label="Passport Size Photograph *"
-                hint="Clear front-facing photo (JPG/PNG)"
-                accept="image/*"
-                file={photoFile}
-                onSelect={setPhotoFile}
-              />
-              <FileUploadCard
-                label="Applicant Signature *"
-                hint="Black/Blue ink on white paper (JPG/PNG)"
-                accept="image/*"
-                file={signatureFile}
-                onSelect={setSignatureFile}
-              />
-              <FileUploadCard
-                label={
-                  serviceConfig.requiresExistingPan
-                    ? "Existing PAN Card Copy (Recommended)"
-                    : "Supporting Document (Optional)"
-                }
-                hint="PAN copy / DOB proof (PDF/Image)"
-                accept="image/*,application/pdf"
-                file={existingPanFile}
-                onSelect={setExistingPanFile}
-              />
-            </div>
-
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 flex items-center gap-2.5 text-xs text-emerald-900">
-              <Lock className="h-4 w-4 text-[#0e713c] shrink-0" />
-              <span>
-                Your documents are stored in Janta Telecom&apos;s private encrypted
-                vault and are accessible only to you and our authorized admin operator.
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* STEP 4: Online Payment */}
-        {step === 3 && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-xl font-black text-slate-900">
-                4. Complete Online Payment
-              </h2>
-              <p className="text-sm text-slate-600 mt-1">
-                Review your order summary and pay securely to receive your automatic
-                Order ID immediately.
+                Review your details below and submit to open WhatsApp directly with
+                your complete application summary. You can share your Aadhaar, Photo
+                &amp; Signature images right inside WhatsApp.
               </p>
             </div>
 
@@ -814,20 +710,7 @@ export function PanApplicationWizard() {
                 <div className="text-base font-black text-slate-900">
                   {serviceConfig.title} ({serviceConfig.formCode})
                 </div>
-                <div className="text-xs text-slate-600 space-y-1 border-b border-emerald-100 pb-3">
-                  <div>
-                    <strong>Applicant:</strong> {fullName}
-                  </div>
-                  <div>
-                    <strong>Mobile:</strong> +91 {mobile}
-                  </div>
-                  {existingPanNumber && (
-                    <div>
-                      <strong>Existing PAN:</strong> {existingPanNumber}
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-1.5 text-sm">
+                <div className="space-y-1.5 text-sm pt-2 border-t border-emerald-100">
                   <div className="flex justify-between text-slate-600">
                     <span>Govt. PAN Portal Fee</span>
                     <span>₹{serviceConfig.govtFee}</span>
@@ -837,80 +720,55 @@ export function PanApplicationWizard() {
                     <span>₹{serviceConfig.serviceCharge}</span>
                   </div>
                   <div className="flex justify-between border-t border-emerald-200 pt-2 text-base font-black text-[#084c27]">
-                    <span>Total Payable</span>
+                    <span>Service Fee</span>
                     <span>₹{serviceConfig.fee}</span>
                   </div>
                 </div>
               </div>
 
               <div className="lg:col-span-7 space-y-4">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Select Online Payment Method
-                </div>
-
-                <div className="space-y-2.5">
-                  {[
-                    {
-                      id: "UPI (GPay / PhonePe / Paytm)",
-                      title: "UPI Instant Pay (GPay, PhonePe, Paytm, BHIM)",
-                      icon: QrCode,
-                    },
-                    {
-                      id: "Debit / Credit Card",
-                      title: "Debit / Credit Card (Visa, Mastercard, RuPay)",
-                      icon: CreditCard,
-                    },
-                    {
-                      id: "NetBanking",
-                      title: "NetBanking (SBI, HDFC, ICICI, Axis & All Banks)",
-                      icon: Smartphone,
-                    },
-                  ].map((pm) => {
-                    const active = paymentMethod === pm.id;
-                    return (
-                      <label
-                        key={pm.id}
-                        className={`flex items-center gap-3 rounded-xl border p-3.5 cursor-pointer transition ${
-                          active
-                            ? "border-[#0e713c] bg-emerald-50/80 ring-1 ring-emerald-500/30"
-                            : "border-slate-200 bg-white hover:border-emerald-200"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          checked={active}
-                          onChange={() => setPaymentMethod(pm.id)}
-                          className="accent-[#0e713c]"
-                        />
-                        <pm.icon className="h-5 w-5 text-[#0e713c]" />
-                        <span className="text-sm font-bold text-slate-800">
-                          {pm.title}
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-
-                {paymentMethod.startsWith("UPI") && (
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      UPI ID (Optional — or pay directly below)
-                    </label>
-                    <input
-                      type="text"
-                      value={upiId}
-                      onChange={(e) => setUpiId(e.target.value)}
-                      placeholder="yourname@okaxis / 9876543210@ybl"
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-[#0e713c] focus:outline-none"
-                    />
+                <div className="rounded-2xl border border-emerald-200 bg-white p-5 space-y-2.5 text-xs sm:text-sm text-slate-700">
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+                    Application Details Summary
                   </div>
-                )}
+                  <div className="grid gap-1.5 sm:grid-cols-2">
+                    <div>
+                      <strong>Applicant:</strong> {fullName}
+                    </div>
+                    <div>
+                      <strong>Name on PAN:</strong> {(nameOnPan || fullName).toUpperCase()}
+                    </div>
+                    <div>
+                      <strong>Father&apos;s Name:</strong> {fatherName}
+                    </div>
+                    <div>
+                      <strong>DOB / Gender:</strong> {dob} ({gender})
+                    </div>
+                    <div>
+                      <strong>Aadhaar:</strong> {aadhaarNumber}
+                    </div>
+                    <div>
+                      <strong>Mobile:</strong> +91 {mobile}
+                    </div>
+                    <div className="sm:col-span-2">
+                      <strong>Email:</strong> {email}
+                    </div>
+                    <div className="sm:col-span-2">
+                      <strong>Address:</strong> {addressLine}, {city}, {stateName} - {pincode}
+                    </div>
+                    {existingPanNumber && (
+                      <div className="sm:col-span-2">
+                        <strong>Existing PAN:</strong> {existingPanNumber}
+                      </div>
+                    )}
+                  </div>
+                </div>
 
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 text-xs text-slate-700 flex items-center gap-2">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-900 flex items-center gap-2.5">
                   <ShieldCheck className="h-4 w-4 text-[#0e713c] shrink-0" />
                   <span>
-                    256-bit Secured Checkout • Instant Automatic Order ID upon payment
+                    Submitting saves your Order ID for tracking and redirects you directly to{" "}
+                    <strong>Janta Telecom WhatsApp (+91 {JANTA_CONTACT.phones[0]})</strong> where you can attach your document images directly.
                   </span>
                 </div>
               </div>
@@ -935,7 +793,7 @@ export function PanApplicationWizard() {
             <div className="hidden sm:block" />
           )}
 
-          {step < 3 ? (
+          {step < 2 ? (
             <button
               type="button"
               onClick={handleNext}
@@ -950,63 +808,14 @@ export function PanApplicationWizard() {
               onClick={handlePayAndSubmit}
               className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-gradient-to-r from-[#0e713c] to-[#08522a] px-6 sm:px-7 py-3 text-sm font-black text-white shadow-md hover:brightness-110 disabled:opacity-60 transition cursor-pointer"
             >
-              <Lock className="h-4 w-4" />
+              <MessageCircle className="h-4 w-4" />
               {submitting
-                ? "Processing Payment & Uploading..."
-                : `Pay ₹${serviceConfig.fee} & Submit Application`}
+                ? "Submitting & Opening WhatsApp..."
+                : "Submit Application on WhatsApp"}
             </button>
           )}
         </div>
       </div>
     </div>
-  );
-}
-
-function FileUploadCard({
-  label,
-  hint,
-  accept,
-  file,
-  onSelect,
-}: {
-  label: string;
-  hint: string;
-  accept: string;
-  file: File | null;
-  onSelect: (f: File | null) => void;
-}) {
-  return (
-    <label className="flex flex-col justify-between rounded-2xl border-2 border-dashed border-emerald-200 bg-[#f9fcfa] p-4 hover:border-[#0e713c] hover:bg-emerald-50/40 transition cursor-pointer">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="text-sm font-bold text-slate-900">{label}</div>
-          <div className="text-xs text-slate-500 mt-0.5">{hint}</div>
-        </div>
-        {file ? (
-          <FileCheck2 className="h-5 w-5 text-[#0e713c] shrink-0" />
-        ) : (
-          <UploadCloud className="h-5 w-5 text-emerald-600 shrink-0" />
-        )}
-      </div>
-
-      <input
-        type="file"
-        accept={accept}
-        className="sr-only"
-        onChange={(e) => onSelect(e.target.files?.[0] || null)}
-      />
-
-      <div className="mt-4">
-        {file ? (
-          <div className="rounded-xl bg-emerald-100/80 border border-emerald-200 px-3 py-2 text-xs font-bold text-[#084c27] truncate">
-            ✓ {file.name} ({Math.max(1, Math.round(file.size / 1024))} KB)
-          </div>
-        ) : (
-          <div className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-emerald-200 px-3 py-1.5 text-xs font-bold text-[#0e713c]">
-            Choose File
-          </div>
-        )}
-      </div>
-    </label>
   );
 }

@@ -132,10 +132,30 @@ export async function clearAdminSession(): Promise<void> {
   cookieStore.delete(ADMIN_COOKIE);
 }
 
-export async function getAdminSession(): Promise<AdminSessionPayload | null> {
+export function getAdminSession(): Promise<AdminSessionPayload | null> {
+  return readAdminSession();
+}
+
+async function readAdminSession(): Promise<AdminSessionPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(ADMIN_COOKIE)?.value;
   const parsed = verifyToken<AdminSessionPayload>(token);
   if (!parsed || !["admin", "OWNER", "STAFF"].includes(parsed.role)) return null;
   return parsed;
+}
+
+export function createOrderDocToken(orderId: string): string {
+  return signToken({
+    orderId,
+    scope: "order-doc",
+    exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
+  });
+}
+
+export function verifyOrderDocToken(token: string | null, orderId: string): boolean {
+  if (!token) return false;
+  const parsed = verifyToken<{ orderId?: string; scope?: string; exp: number }>(token);
+  return Boolean(
+    parsed && parsed.scope === "order-doc" && parsed.orderId === orderId
+  );
 }

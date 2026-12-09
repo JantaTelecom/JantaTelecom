@@ -1,7 +1,11 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { PAN_SERVICES } from "@/lib/constants";
-import { getCustomerSession, setCustomerSession } from "@/lib/auth";
+import {
+  createOrderDocToken,
+  getCustomerSession,
+  setCustomerSession,
+} from "@/lib/auth";
 import {
   createOrGetCustomer,
   createPanOrder,
@@ -142,34 +146,32 @@ export async function POST(req: Request) {
     const signatureFile = formData.get("signatureDoc");
     const existingPanFile = formData.get("existingPanDoc");
 
-    if (
-      !(aadhaarFile instanceof File) ||
-      !(photoFile instanceof File) ||
-      !(signatureFile instanceof File)
-    ) {
-      return NextResponse.json(
-        { error: "Aadhaar Card, Photograph, and Signature files are required." },
-        { status: 400 }
-      );
-    }
-
     const orderId = generateNextOrderId();
 
-    const savedAadhaar = await saveUploadedFile({
-      orderId,
-      kind: "aadhaar",
-      file: aadhaarFile,
-    });
-    const savedPhoto = await saveUploadedFile({
-      orderId,
-      kind: "photo",
-      file: photoFile,
-    });
-    const savedSignature = await saveUploadedFile({
-      orderId,
-      kind: "signature",
-      file: signatureFile,
-    });
+    const savedAadhaar =
+      aadhaarFile instanceof File && aadhaarFile.size > 0
+        ? await saveUploadedFile({
+            orderId,
+            kind: "aadhaar",
+            file: aadhaarFile,
+          })
+        : { relativePath: "", originalName: "Shared on WhatsApp" };
+    const savedPhoto =
+      photoFile instanceof File && photoFile.size > 0
+        ? await saveUploadedFile({
+            orderId,
+            kind: "photo",
+            file: photoFile,
+          })
+        : { relativePath: "", originalName: "Shared on WhatsApp" };
+    const savedSignature =
+      signatureFile instanceof File && signatureFile.size > 0
+        ? await saveUploadedFile({
+            orderId,
+            kind: "signature",
+            file: signatureFile,
+          })
+        : { relativePath: "", originalName: "Shared on WhatsApp" };
 
     let savedExistingPan: { relativePath: string; originalName: string } | null = null;
     if (existingPanFile instanceof File && existingPanFile.size > 0) {
@@ -235,7 +237,8 @@ export async function POST(req: Request) {
       existingPanDocName: savedExistingPan?.originalName || null,
     });
 
-    return NextResponse.json({ order }, { status: 201 });
+    const docToken = createOrderDocToken(order.orderId);
+    return NextResponse.json({ order, docToken }, { status: 201 });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to submit PAN application." },

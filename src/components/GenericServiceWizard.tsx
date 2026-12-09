@@ -1,20 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   AlertCircle,
-  CheckCircle2,
-  CreditCard,
-  FileCheck2,
   Globe,
-  Lock,
-  QrCode,
+  MessageCircle,
   ShieldCheck,
-  Smartphone,
-  UploadCloud,
 } from "lucide-react";
+import { JANTA_CONTACT } from "@/lib/constants";
 import { LANG_LABELS, UI_TRANSLATIONS, type AppLang } from "@/lib/i18n";
 import type { DigitalServiceModule } from "@/lib/modules";
 import type { Branch, ServiceCatalogEntry, ServiceOrder } from "@/lib/types";
@@ -22,8 +16,7 @@ import type { Branch, ServiceCatalogEntry, ServiceOrder } from "@/lib/types";
 const STEP_TITLES = [
   "Service & Branch",
   "Application Details",
-  "Upload Documents",
-  "Online Payment",
+  "Review & Submit",
 ];
 
 export function GenericServiceWizard({
@@ -66,14 +59,9 @@ export function GenericServiceWizard({
     return init;
   });
 
-  // Dynamic file uploads
-  const [files, setFiles] = useState<Record<string, File | null>>({});
-
-  // Payment
-  const [paymentMethod, setPaymentMethod] = useState("UPI (GPay / PhonePe / Paytm)");
+  // Submission & WhatsApp Redirect
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [createdOrder, setCreatedOrder] = useState<ServiceOrder | null>(null);
 
   const selectedSub =
     subServices.find((s) => s.subServiceKey === selectedSubKey) || subServices[0];
@@ -107,13 +95,6 @@ export function GenericServiceWizard({
         }
       }
     }
-    if (idx === 2) {
-      for (const up of mod.uploadFields) {
-        if (up.required && !files[up.key]) {
-          return `Please upload "${up.label.replace(" *", "")}".`;
-        }
-      }
-    }
     return null;
   }
 
@@ -124,12 +105,44 @@ export function GenericServiceWizard({
       return;
     }
     setError(null);
-    setStep((s) => Math.min(s + 1, 3));
+    setStep((s) => Math.min(s + 1, 2));
+  }
+
+  function buildServiceWhatsAppUrl(orderId: string): string {
+    const selectedBranch =
+      branches.find((b) => b.id === branchId)?.name || branchId;
+
+    const fieldLines = mod.formFields
+      .map((f) => {
+        const val = String(fieldValues[f.key] || "").trim();
+        return val ? `*${f.label}:* ${val}` : null;
+      })
+      .filter((x): x is string => Boolean(x));
+
+    const lines = [
+      `*JANTA TELECOM - ${mod.title.toUpperCase()}*`,
+      ``,
+      `*Order ID:* ${orderId}`,
+      `*Service:* ${selectedSub?.subServiceName || mod.title}`,
+      `*Fee:* ₹${selectedSub?.price || 0}`,
+      `*Branch:* ${selectedBranch}`,
+      ``,
+      `*Applicant Name:* ${applicantName.trim()}`,
+      `*Mobile:* +91 ${mobile.replace(/\D/g, "")}`,
+      `*Email:* ${email.trim()}`,
+      ...fieldLines,
+      ``,
+      `*Documents:* Sharing required document photos directly in this WhatsApp chat.`,
+    ].filter((x): x is string => x !== null);
+
+    return `https://wa.me/${JANTA_CONTACT.primaryWhatsapp}?text=${encodeURIComponent(
+      lines.join("\n")
+    )}`;
   }
 
   async function handleSubmitOrder() {
     setError(null);
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       const err = validateStep(i);
       if (err) {
         setError(err);
@@ -148,18 +161,14 @@ export function GenericServiceWizard({
       fd.append("applicantName", applicantName.trim());
       fd.append("mobile", mobile.replace(/\D/g, ""));
       fd.append("email", email.trim());
-      fd.append("paymentMethod", paymentMethod);
+      fd.append("paymentMethod", "WhatsApp Submission");
       fd.append(
         "paymentTxnId",
-        `PAY-JT-${Math.floor(100000 + Math.random() * 900000)}`
+        `WA-SVC-${Math.floor(100000 + Math.random() * 900000)}`
       );
 
       for (const f of mod.formFields) {
         fd.append(`field_${f.key}`, fieldValues[f.key] || "");
-      }
-      for (const up of mod.uploadFields) {
-        const f = files[up.key];
-        if (f) fd.append(`file_${up.key}`, f);
       }
 
       const res = await fetch("/api/service-orders", {
@@ -173,69 +182,12 @@ export function GenericServiceWizard({
       if (!res.ok || !data.order) {
         throw new Error(data.error || "Failed to submit application.");
       }
-      setCreatedOrder(data.order);
+      const waUrl = buildServiceWhatsAppUrl(data.order.orderId);
+      window.location.assign(waUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Submission failed.");
-    } finally {
       setSubmitting(false);
     }
-  }
-
-  if (createdOrder) {
-    return (
-      <div className="rounded-3xl border border-emerald-200 bg-white p-8 shadow-lg text-center space-y-6">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-[#0b6e3b]">
-          <CheckCircle2 className="h-9 w-9" />
-        </div>
-        <div>
-          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-[#084c27]">
-            Payment Confirmed &amp; Order Placed
-          </span>
-          <h2 className="mt-3 text-2xl sm:text-3xl font-black text-slate-900">
-            {createdOrder.subServiceName} Submitted!
-          </h2>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Your application has been routed to Janta Telecom&apos;s Common Admin
-            Dashboard. Save your automatic Order ID below.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/70 p-5">
-          <div className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-            Automatic Order ID
-          </div>
-          <div className="mt-1 font-mono text-2xl sm:text-3xl font-black text-[#084c27]">
-            {createdOrder.orderId}
-          </div>
-          <div className="mt-2 flex flex-wrap justify-center gap-4 text-xs text-slate-700">
-            <span>
-              <strong>Paid:</strong> ₹{createdOrder.feeAmount}
-            </span>
-            <span>
-              <strong>Txn:</strong> {createdOrder.paymentTxnId}
-            </span>
-            <span>
-              <strong>Mobile:</strong> +91 {createdOrder.mobile}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link
-            href={`/track?orderId=${encodeURIComponent(createdOrder.orderId)}&mobile=${encodeURIComponent(createdOrder.mobile)}`}
-            className="rounded-full bg-[#0b6e3b] px-6 py-3 text-sm font-bold text-white hover:bg-[#08522a]"
-          >
-            Track Order &amp; Download PDF
-          </Link>
-          <Link
-            href="/services"
-            className="rounded-full border border-emerald-300 bg-white px-6 py-3 text-sm font-bold text-[#084c27] hover:bg-emerald-50"
-          >
-            Browse All Services
-          </Link>
-        </div>
-      </div>
-    );
   }
 
   return (
@@ -265,7 +217,7 @@ export function GenericServiceWizard({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {STEP_TITLES.map((title, idx) => {
             const active = idx === step;
             const completed = idx < step;
@@ -507,164 +459,75 @@ export function GenericServiceWizard({
           </div>
         )}
 
-        {/* STEP 3 */}
-        {step === 2 && (
+        {/* STEP 3: Review & Submit */}
+        {step === 2 && selectedSub && (
           <div className="space-y-6">
             <div>
               <h2 className="text-xl font-black text-slate-900">
-                3. Upload Required Documents &amp; Photos
+                3. Review &amp; Submit Application
               </h2>
               <p className="text-sm text-slate-600 mt-1">
-                Upload clear scans or photos (JPG, PNG, WebP, or PDF up to 5MB each).
-              </p>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              {mod.uploadFields.map((up) => {
-                const file = files[up.key] || null;
-                return (
-                  <label
-                    key={up.key}
-                    className="flex flex-col justify-between rounded-2xl border-2 border-dashed border-emerald-200 bg-[#f9fcfa] p-4 hover:border-[#0b6e3b] hover:bg-emerald-50/40 transition cursor-pointer"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="text-sm font-bold text-slate-900">
-                          {up.label}
-                        </div>
-                        <div className="text-xs text-slate-500 mt-0.5">{up.hint}</div>
-                      </div>
-                      {file ? (
-                        <FileCheck2 className="h-5 w-5 text-[#0b6e3b] shrink-0" />
-                      ) : (
-                        <UploadCloud className="h-5 w-5 text-emerald-600 shrink-0" />
-                      )}
-                    </div>
-
-                    <input
-                      type="file"
-                      accept={up.accept}
-                      className="sr-only"
-                      onChange={(e) =>
-                        setFiles((prev) => ({
-                          ...prev,
-                          [up.key]: e.target.files?.[0] || null,
-                        }))
-                      }
-                    />
-
-                    <div className="mt-4">
-                      {file ? (
-                        <div className="rounded-xl bg-emerald-100/80 border border-emerald-200 px-3 py-2 text-xs font-bold text-[#084c27] truncate">
-                          ✓ {file.name} ({Math.max(1, Math.round(file.size / 1024))} KB)
-                        </div>
-                      ) : (
-                        <div className="inline-flex items-center rounded-lg bg-white border border-emerald-200 px-3 py-1.5 text-xs font-bold text-[#0b6e3b]">
-                          Choose File
-                        </div>
-                      )}
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
-
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 flex items-center gap-2.5 text-xs text-emerald-900">
-              <Lock className="h-4 w-4 text-[#0b6e3b] shrink-0" />
-              <span>
-                Files are stored securely in Janta Telecom&apos;s encrypted vault
-                with restricted staff access.
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* STEP 4 */}
-        {step === 3 && selectedSub && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-xl font-black text-slate-900">
-                4. Online Payment &amp; Confirmation
-              </h2>
-              <p className="text-sm text-slate-600 mt-1">
-                Review your order summary and complete payment to receive your
-                automatic Order ID.
+                Review your details below and submit to redirect straight to WhatsApp
+                with your complete application details. You can share your document
+                photos right inside WhatsApp.
               </p>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-12">
               <div className="lg:col-span-5 rounded-2xl border border-emerald-200 bg-[#f7fbf9] p-5 space-y-3">
                 <div className="text-xs font-extrabold uppercase text-emerald-800">
-                  Order Summary
+                  Service Summary
                 </div>
                 <div className="text-base font-black text-slate-900">
                   {selectedSub.subServiceName}
                 </div>
                 <div className="text-xs text-slate-600 space-y-1 border-b border-emerald-100 pb-3">
                   <div>
-                    <strong>Applicant:</strong> {applicantName}
-                  </div>
-                  <div>
-                    <strong>Mobile:</strong> +91 {mobile}
+                    <strong>Branch:</strong>{" "}
+                    {branches.find((b) => b.id === branchId)?.name || branchId}
                   </div>
                   <div>
                     <strong>Timeline:</strong> {selectedSub.timeline}
                   </div>
                 </div>
                 <div className="flex justify-between text-base font-black text-[#084c27]">
-                  <span>Total Payable</span>
+                  <span>Service Fee</span>
                   <span>₹{selectedSub.price}</span>
                 </div>
               </div>
 
               <div className="lg:col-span-7 space-y-3">
-                {[
-                  {
-                    id: "UPI (GPay / PhonePe / Paytm)",
-                    title: "UPI Instant Pay (GPay, PhonePe, Paytm)",
-                    icon: QrCode,
-                  },
-                  {
-                    id: "Razorpay Card Checkout",
-                    title: "Debit / Credit Card (Razorpay Gateway)",
-                    icon: CreditCard,
-                  },
-                  {
-                    id: "NetBanking",
-                    title: "NetBanking (All Indian Banks)",
-                    icon: Smartphone,
-                  },
-                ].map((pm) => {
-                  const active = paymentMethod === pm.id;
-                  return (
-                    <label
-                      key={pm.id}
-                      className={`flex items-center gap-3 rounded-xl border p-3.5 cursor-pointer transition ${
-                        active
-                          ? "border-[#0b6e3b] bg-emerald-50/80"
-                          : "border-slate-200 bg-white"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="pm"
-                        checked={active}
-                        onChange={() => setPaymentMethod(pm.id)}
-                        className="accent-[#0b6e3b]"
-                      />
-                      <pm.icon className="h-5 w-5 text-[#0b6e3b]" />
-                      <span className="text-sm font-bold text-slate-800">
-                        {pm.title}
-                      </span>
-                    </label>
-                  );
-                })}
+                <div className="rounded-2xl border border-emerald-200 bg-white p-5 space-y-2 text-xs sm:text-sm text-slate-700">
+                  <div className="text-xs font-extrabold uppercase text-emerald-800">
+                    Application Details Summary
+                  </div>
+                  <div className="grid gap-1.5 sm:grid-cols-2">
+                    <div>
+                      <strong>Applicant:</strong> {applicantName}
+                    </div>
+                    <div>
+                      <strong>Mobile:</strong> +91 {mobile}
+                    </div>
+                    <div className="sm:col-span-2">
+                      <strong>Email:</strong> {email}
+                    </div>
+                    {mod.formFields.map((f) => {
+                      const val = String(fieldValues[f.key] || "").trim();
+                      if (!val) return null;
+                      return (
+                        <div key={f.key} className="sm:col-span-2">
+                          <strong>{f.label}:</strong> {val}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
 
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 text-xs text-slate-700 flex items-center gap-2">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-900 flex items-center gap-2.5">
                   <ShieldCheck className="h-4 w-4 text-[#0b6e3b] shrink-0" />
                   <span>
-                    Instant automatic Order ID &amp; WhatsApp confirmation on
-                    completion
+                    Submitting saves your Order ID for tracking and redirects you directly to{" "}
+                    <strong>Janta Telecom WhatsApp (+91 {JANTA_CONTACT.phones[0]})</strong> where you can attach your document images directly.
                   </span>
                 </div>
               </div>
@@ -689,7 +552,7 @@ export function GenericServiceWizard({
             <div className="hidden sm:block" />
           )}
 
-          {step < 3 ? (
+          {step < 2 ? (
             <button
               type="button"
               onClick={handleNext}
@@ -704,10 +567,10 @@ export function GenericServiceWizard({
               onClick={handleSubmitOrder}
               className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-gradient-to-r from-[#128749] to-[#08522a] px-6 sm:px-7 py-3 text-sm font-black text-white shadow-md hover:brightness-110 disabled:opacity-60 cursor-pointer"
             >
-              <Lock className="h-4 w-4" />
+              <MessageCircle className="h-4 w-4" />
               {submitting
-                ? "Processing Payment..."
-                : `Pay ₹${selectedSub?.price || 0} & Submit Order`}
+                ? "Submitting & Opening WhatsApp..."
+                : "Submit Application on WhatsApp"}
             </button>
           )}
         </div>

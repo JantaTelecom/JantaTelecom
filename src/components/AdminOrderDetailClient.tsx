@@ -390,18 +390,21 @@ export function AdminOrderDetailClient({ orderId }: { orderId: string }) {
               <DocDownloadCard
                 title="Aadhaar Card"
                 filename={order.aadhaarDocName}
+                hasFile={Boolean(order.aadhaarDocPath)}
                 orderId={order.orderId}
                 docType="aadhaar"
               />
               <DocDownloadCard
                 title="Passport Photograph"
                 filename={order.photoDocName}
+                hasFile={Boolean(order.photoDocPath)}
                 orderId={order.orderId}
                 docType="photo"
               />
               <DocDownloadCard
                 title="Applicant Signature"
                 filename={order.signatureDocName}
+                hasFile={Boolean(order.signatureDocPath)}
                 orderId={order.orderId}
                 docType="signature"
               />
@@ -409,6 +412,7 @@ export function AdminOrderDetailClient({ orderId }: { orderId: string }) {
                 <DocDownloadCard
                   title="Existing PAN / Proof"
                   filename={order.existingPanDocName}
+                  hasFile
                   orderId={order.orderId}
                   docType="existingPan"
                 />
@@ -676,11 +680,13 @@ function DetailItem({
 function DocDownloadCard({
   title,
   filename,
+  hasFile,
   orderId,
   docType,
 }: {
   title: string;
   filename: string;
+  hasFile: boolean;
   orderId: string;
   docType: "aadhaar" | "photo" | "signature" | "existingPan";
 }) {
@@ -693,24 +699,30 @@ function DocDownloadCard({
           {filename}
         </div>
       </div>
-      <div className="flex items-center gap-2">
-        <a
-          href={`${baseHref}?inline=1`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#084c27] hover:bg-emerald-50"
-        >
-          <ExternalLink className="h-3 w-3" />
-          View
-        </a>
-        <a
-          href={baseHref}
-          className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-[#0e713c] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#08522a]"
-        >
-          <Download className="h-3 w-3" />
-          Download
-        </a>
-      </div>
+      {hasFile ? (
+        <div className="flex items-center gap-2">
+          <a
+            href={`${baseHref}?inline=1`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#084c27] hover:bg-emerald-50"
+          >
+            <ExternalLink className="h-3 w-3" />
+            View
+          </a>
+          <a
+            href={baseHref}
+            className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-[#0e713c] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#08522a]"
+          >
+            <Download className="h-3 w-3" />
+            Download
+          </a>
+        </div>
+      ) : (
+        <div className="text-xs font-semibold text-emerald-700">
+          Received via WhatsApp
+        </div>
+      )}
     </div>
   );
 }
