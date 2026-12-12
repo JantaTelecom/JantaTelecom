@@ -10,13 +10,13 @@ import {
   FileCheck2,
   IndianRupee,
   LogOut,
-  MessageCircle,
   Plus,
   QrCode,
   RefreshCw,
   ShieldCheck,
   User,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import {
   CORRECTION_FIELD_LABELS,
   PAN_SERVICES,
@@ -639,7 +639,7 @@ export function CustomerPortalClient() {
 
                   {whatsappLogs.length > 0 && (
                     <div className="rounded-xl border border-emerald-100 bg-[#f6fbf8] px-4 py-3 text-xs flex items-center gap-2.5 text-emerald-900">
-                      <MessageCircle className="h-4 w-4 text-[#0e713c] shrink-0" />
+                      <WhatsAppIcon className="h-4 w-4 text-[#0e713c] shrink-0" />
                       <span>
                         <strong>WhatsApp Alert Sent</strong> to +91 {order.mobile}
                       </span>
@@ -791,7 +791,7 @@ export function CustomerPortalClient() {
 
                     {whatsappLogs.length > 0 && (
                       <div className="rounded-xl border border-emerald-100 bg-[#f6fbf8] px-4 py-3 text-xs flex items-center gap-2.5 text-emerald-900">
-                        <MessageCircle className="h-4 w-4 text-[#0e713c] shrink-0" />
+                        <WhatsAppIcon className="h-4 w-4 text-[#0e713c] shrink-0" />
                         <span>
                           <strong>WhatsApp Notification Sent</strong> to{" "}
                           <span className="font-mono">+91 {order.mobile}</span>

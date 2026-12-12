@@ -6,13 +6,13 @@ import {
   ExternalLink,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
   ShieldCheck,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ContactFormClient } from "@/components/ContactFormClient";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
 
 const MAPS_URL =
@@ -52,7 +52,7 @@ export default function ContactPage() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#128749] to-[#08522a] px-6 py-3 text-sm font-bold text-white shadow-md hover:brightness-110 transition"
                   >
-                    <MessageCircle className="h-4 w-4" />
+                    <WhatsAppIcon className="h-4 w-4" />
                     Chat on WhatsApp
                   </a>
                   <a
@@ -179,7 +179,7 @@ export default function ContactPage() {
             <div className="lg:col-span-7 rounded-3xl border border-emerald-200 bg-white p-6 sm:p-8 shadow-sm space-y-5">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-[#084c27]">
-                  <MessageCircle className="h-3.5 w-3.5" />
+                  <WhatsAppIcon className="h-3.5 w-3.5" />
                   Quick Inquiry
                 </span>
                 <h2 className="mt-2 text-xl sm:text-2xl font-black text-[#0c2d1b]">
@@ -216,7 +216,7 @@ export default function ContactPage() {
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-black text-[#084c27] hover:bg-emerald-50 transition"
                 >
-                  <MessageCircle className="h-4 w-4 text-[#0b6e3b]" />
+                  <WhatsAppIcon className="h-4 w-4 text-[#0b6e3b]" />
                   Chat on WhatsApp Now
                 </a>
                 <a

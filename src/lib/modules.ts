@@ -78,9 +78,9 @@ export const DIGITAL_MODULES: DigitalServiceModule[] = [
       "Computer-typed luxury Nikah Nama certificates in English, Hindi, and Urdu with Husband & Wife photographs, old handwritten Nikah Nama digitization, PDF download, and a unique QR code linked to Janta Telecom's online verification page.",
     supportsQrVerification: true,
     defaultSubServices: [
-      { key: "TYPED_NIKAH", name: "Computer Typed Nikah Nama (English / Hindi)", price: 1200, timeline: "2–3 Working Days", description: "Custom luxury design with photos & QR verification." },
-      { key: "OLD_NIKAH_DIGITIZE", name: "Old Handwritten Nikah Nama Typing + QR", price: 1500, timeline: "2–4 Working Days", description: "Convert old handwritten Nikah Nama into clean digital & print format." },
-      { key: "TRILINGUAL_NIKAH", name: "Trilingual Luxury Nikah Nama (EN / HI / UR)", price: 2000, timeline: "2–3 Working Days", description: "Premium rustic green luxury design in English, Hindi & Urdu with QR." },
+      { key: "TYPED_NIKAH", name: "Basic Nikah Nama", price: 499, timeline: "2–3 Working Days", description: "Clean typed Nikah Nama in English or Hindi." },
+      { key: "OLD_NIKAH_DIGITIZE", name: "Standard Nikah Nama", price: 799, timeline: "2–4 Working Days", description: "Typed format with old handwritten Nikah Nama digitization." },
+      { key: "TRILINGUAL_NIKAH", name: "Advance Nikah Nama", price: 1499, timeline: "2–3 Working Days", description: "Premium trilingual design with photos and QR verification." },
     ],
     requiredDocs: [
       "Husband Passport Size Photograph",
@@ -170,7 +170,7 @@ export const DIGITAL_MODULES: DigitalServiceModule[] = [
     defaultSubServices: [
       { key: "AADHAAR_PVC", name: "Aadhaar PVC Card Order Assistance", price: 150, timeline: "5–10 Working Days", description: "Durable UIDAI PVC Aadhaar card ordering support." },
       { key: "AADHAAR_PRINT", name: "Aadhaar Print / Download Assistance", price: 100, timeline: "Same Day", description: "Masked or regular Aadhaar PDF & print support." },
-      { key: "AADHAAR_UPDATE_HELP", name: "Authorized Aadhaar Update Guidance", price: 200, timeline: "2–5 Working Days", description: "Address/document update form & appointment assistance." },
+      { key: "AADHAAR_UPDATE_HELP", name: "Aadhaar Address Change", price: 500, timeline: "2–5 Working Days", description: "Address update form and supporting document assistance." },
     ],
     requiredDocs: [
       "12-Digit Aadhaar Number or Enrolment ID",
@@ -202,10 +202,10 @@ export const DIGITAL_MODULES: DigitalServiceModule[] = [
     description:
       "Online Voter ID (EPIC) registration (Form 6), correction & address shifting (Form 8), and e-EPIC download assistance.",
     defaultSubServices: [
-      { key: "NEW_VOTER", name: "New Voter ID Registration (Form 6)", price: 200, timeline: "7–15 Working Days", description: "First-time voter enrolment." },
-      { key: "VOTER_CORRECTION", name: "Voter ID Correction (Form 8)", price: 200, timeline: "7–15 Working Days", description: "Correct Name, DOB, Photo, or Relative details." },
-      { key: "VOTER_ADDRESS", name: "Constituency / Address Change", price: 200, timeline: "7–15 Working Days", description: "Transfer or update residential address." },
-      { key: "VOTER_DOWNLOAD", name: "e-EPIC Download Assistance", price: 100, timeline: "Same Day", description: "Digital Voter ID PDF download support." },
+      { key: "NEW_VOTER", name: "Voter ID Application", price: 300, timeline: "7–15 Working Days", description: "First-time voter enrolment and application filing." },
+      { key: "VOTER_CORRECTION", name: "Voter ID Correction (Form 8)", price: 300, timeline: "7–15 Working Days", description: "Correct Name, DOB, Photo, or Relative details." },
+      { key: "VOTER_ADDRESS", name: "Constituency / Address Change", price: 300, timeline: "7–15 Working Days", description: "Transfer or update residential address." },
+      { key: "VOTER_DOWNLOAD", name: "e-EPIC Download Assistance", price: 300, timeline: "Same Day", description: "Digital Voter ID PDF download support." },
     ],
     requiredDocs: [
       "Aadhaar Card / Age & Address Proof",
@@ -237,9 +237,9 @@ export const DIGITAL_MODULES: DigitalServiceModule[] = [
     description:
       "Quick e-Shram UAN card registration for unorganised workers, occupation/bank correction, and instant PDF card download.",
     defaultSubServices: [
-      { key: "NEW_ESHRAM", name: "New e-Shram Card Application", price: 150, timeline: "1–2 Working Days", description: "Register and generate UAN card." },
-      { key: "ESHRAM_CORRECTION", name: "e-Shram Profile Correction", price: 150, timeline: "1–2 Working Days", description: "Update bank, occupation, or address." },
-      { key: "ESHRAM_DOWNLOAD", name: "Existing e-Shram Card PDF", price: 100, timeline: "Same Day", description: "Retrieve and download e-Shram PDF." },
+      { key: "NEW_ESHRAM", name: "New e-Shram Card Application", price: 200, timeline: "1–2 Working Days", description: "Register and generate UAN card." },
+      { key: "ESHRAM_CORRECTION", name: "e-Shram Profile Correction", price: 200, timeline: "1–2 Working Days", description: "Update bank, occupation, or address." },
+      { key: "ESHRAM_DOWNLOAD", name: "Existing e-Shram Card PDF", price: 200, timeline: "Same Day", description: "Retrieve and download e-Shram PDF." },
     ],
     requiredDocs: ["Aadhaar Card", "Bank Passbook / IFSC Details", "Nominee Details"],
     formFields: [
@@ -298,9 +298,9 @@ export const DIGITAL_MODULES: DigitalServiceModule[] = [
     description:
       "Fast Maharashtra Shops & Establishments (Gumasta) Licence for Mumbai shops, offices, salons, and online businesses.",
     defaultSubServices: [
-      { key: "NEW_GUMASTA", name: "New Gumasta Licence", price: 1200, timeline: "3–7 Working Days", description: "Shop Act registration for Mumbai businesses." },
-      { key: "GUMASTA_RENEWAL", name: "Gumasta Renewal / Intimation", price: 900, timeline: "3–5 Working Days", description: "Annual renewal or employee count update." },
-      { key: "GUMASTA_CORRECTION", name: "Gumasta Correction / Address Change", price: 800, timeline: "3–7 Working Days", description: "Modify owner, shop name, or address." },
+      { key: "NEW_GUMASTA", name: "Gumasta Online", price: 500, timeline: "3–7 Working Days", description: "Shop Act registration for Mumbai businesses." },
+      { key: "GUMASTA_RENEWAL", name: "Gumasta Renewal / Intimation", price: 500, timeline: "3–5 Working Days", description: "Annual renewal or employee count update." },
+      { key: "GUMASTA_CORRECTION", name: "Gumasta Correction / Address Change", price: 500, timeline: "3–7 Working Days", description: "Modify owner, shop name, or address." },
     ],
     requiredDocs: [
       "Owner Aadhaar & PAN Card",
@@ -334,8 +334,8 @@ export const DIGITAL_MODULES: DigitalServiceModule[] = [
     description:
       "Complete Police Clearance Certificate application, document formatting, and appointment guidance for employment, overseas visa, and immigration.",
     defaultSubServices: [
-      { key: "NEW_PCC", name: "New PCC Application & Filing", price: 800, timeline: "7–15 Working Days", description: "Complete online PCC filing & appointment booking." },
-      { key: "PCC_RENEWAL", name: "PCC Appointment & Document Check", price: 600, timeline: "3–7 Working Days", description: "Verification and scheduling assistance." },
+      { key: "NEW_PCC", name: "Police Verification", price: 500, timeline: "7–15 Working Days", description: "Complete police verification filing and appointment guidance." },
+      { key: "PCC_RENEWAL", name: "PCC Appointment & Document Check", price: 500, timeline: "3–7 Working Days", description: "Verification and scheduling assistance." },
     ],
     requiredDocs: ["Passport Copy (if overseas)", "Aadhaar Card & Local Address Proof", "Passport Size Photo"],
     formFields: [
@@ -364,8 +364,8 @@ export const DIGITAL_MODULES: DigitalServiceModule[] = [
     description:
       "End-to-end Maharashtra Government Gazette filing for full name change, marriage surname change, or spelling correction across documents.",
     defaultSubServices: [
-      { key: "GAZETTE_NAME_CHANGE", name: "Name Change Gazette Application", price: 2500, timeline: "15–30 Working Days", description: "Complete Gazette affidavit, form & online submission." },
-      { key: "GAZETTE_FULL", name: "Full Name / Religion / DOB Gazette", price: 3000, timeline: "20–35 Working Days", description: "Comprehensive Gazette publication support." },
+      { key: "GAZETTE_NAME_CHANGE", name: "Gazette Application", price: 1200, timeline: "15–30 Working Days", description: "Complete Gazette affidavit, form and online submission." },
+      { key: "GAZETTE_FULL", name: "Full Name / Religion / DOB Gazette", price: 1200, timeline: "20–35 Working Days", description: "Comprehensive Gazette publication support." },
     ],
     requiredDocs: ["Aadhaar Card & PAN Card", "Affidavit / Marriage Certificate (if surname change)", "2 Passport Size Photographs"],
     formFields: [
@@ -394,9 +394,9 @@ export const DIGITAL_MODULES: DigitalServiceModule[] = [
     description:
       "Create your 14-digit ABHA (Ayushman Bharat Health Account) ID, link records, and check/download Ayushman PM-JAY health cards.",
     defaultSubServices: [
-      { key: "NEW_ABHA", name: "New ABHA Health ID Card", price: 150, timeline: "Same Day – 1 Day", description: "Create ABHA number & downloadable card." },
-      { key: "ABHA_DOWNLOAD", name: "ABHA Card Download Assistance", price: 100, timeline: "Same Day", description: "Retrieve existing ABHA PDF." },
-      { key: "AYUSHMAN_HELP", name: "Ayushman PM-JAY Card Assistance", price: 200, timeline: "1–3 Working Days", description: "Eligibility check & e-KYC card support." },
+      { key: "NEW_ABHA", name: "Ayushman ID Application", price: 300, timeline: "Same Day – 1 Day", description: "Create ABHA number and downloadable card." },
+      { key: "ABHA_DOWNLOAD", name: "Ayushman ID Download Assistance", price: 300, timeline: "Same Day", description: "Retrieve existing ABHA PDF." },
+      { key: "AYUSHMAN_HELP", name: "Ayushman PM-JAY Card Assistance", price: 300, timeline: "1–3 Working Days", description: "Eligibility check and e-KYC card support." },
     ],
     requiredDocs: ["Aadhaar Card", "Mobile Number linked to Aadhaar", "Ration Card (for PM-JAY check)"],
     formFields: [
@@ -423,7 +423,8 @@ export const DIGITAL_MODULES: DigitalServiceModule[] = [
     description:
       "FSSAI Food Safety registration & renewal for restaurants, cloud kitchens, tiffin services, bakeries, grocery stores, and food traders.",
     defaultSubServices: [
-      { key: "FSSAI_BASIC", name: "FSSAI Basic Registration (Up to 12L)", price: 1500, timeline: "5–10 Working Days", description: "1–5 year Basic FoSCoS registration." },
+      { key: "FSSAI_BASIC", name: "FSSAI Licence — 1 Year", price: 1500, timeline: "5–10 Working Days", description: "Basic FoSCoS registration for one year." },
+      { key: "FSSAI_5_YEAR", name: "FSSAI Licence — 5 Years", price: 2500, timeline: "5–10 Working Days", description: "Basic FoSCoS registration for five years." },
       { key: "FSSAI_RENEWAL", name: "FSSAI Renewal / Modification", price: 1200, timeline: "5–10 Working Days", description: "Renew existing FSSAI certificate." },
       { key: "FSSAI_STATE", name: "FSSAI State Licence Assistance", price: 3500, timeline: "15–30 Working Days", description: "State licence documentation & filing." },
     ],
@@ -431,7 +432,7 @@ export const DIGITAL_MODULES: DigitalServiceModule[] = [
     formFields: [
       { key: "businessName", label: "Food Business / Kitchen Name", type: "text", required: true },
       { key: "foodCategory", label: "Food Category (Restaurant, Dairy, Bakery, Retail, etc.)", type: "text", required: true },
-      { key: "tenureYears", label: "Licence Tenure", type: "select", required: true, options: ["1 Year", "2 Years", "3 Years", "5 Years"] },
+      { key: "tenureYears", label: "Licence Tenure", type: "select", required: true, options: ["1 Year", "5 Years"] },
       { key: "shopAddress", label: "Business Premises Address", type: "textarea", required: true },
     ],
     uploadFields: [
@@ -455,9 +456,9 @@ export const DIGITAL_MODULES: DigitalServiceModule[] = [
     description:
       "Sarathi Parivahan application assistance for Learning Licence (LL), New Driving Licence (DL), Renewal, Address Change, and Smart Card support.",
     defaultSubServices: [
-      { key: "NEW_LL", name: "Learning Licence (LL) Assistance", price: 1200, timeline: "3–7 Working Days", description: "Online LL application & slot guidance." },
-      { key: "NEW_DL", name: "Permanent Driving Licence Assistance", price: 1800, timeline: "7–15 Working Days", description: "DL application & RTO test slot assistance." },
-      { key: "DL_RENEWAL", name: "DL Renewal / Address / Correction", price: 1000, timeline: "7–14 Working Days", description: "Renew expired DL or update details." },
+      { key: "NEW_LL", name: "Learning Licence (LL) Assistance", price: 5500, timeline: "3–7 Working Days", description: "Online LL application and slot guidance." },
+      { key: "NEW_DL", name: "Permanent Driving Licence Assistance", price: 5500, timeline: "7–15 Working Days", description: "DL application and RTO test slot assistance." },
+      { key: "DL_RENEWAL", name: "DL Renewal / Address / Correction", price: 5500, timeline: "7–14 Working Days", description: "Renew expired DL or update details." },
     ],
     requiredDocs: ["Aadhaar Card & Age Proof", "Passport Size Photo & Signature", "Learning Licence / Existing DL (if renewal)"],
     formFields: [

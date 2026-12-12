@@ -1,653 +1,395 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Award,
-  Check,
+  ArrowRight,
   CheckCircle2,
   ClipboardCheck,
-  Crown,
+  CreditCard,
   FileCheck2,
+  FileSignature,
   FileText,
-  FolderKanban,
   Headphones,
-  HelpCircle,
-  MessageCircle,
+  HeartHandshake,
+  MapPinHouse,
   Phone,
   Search,
-  Settings,
   ShieldCheck,
-  Sparkles,
-  Star,
-  Tag,
-  UserCheck,
   Users,
-  Zap,
+  type LucideIcon,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { ServiceCard } from "@/components/ServiceCard";
 import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
+import {
+  getNikahPackages,
+  getServiceCardData,
+  HOMEPAGE_SERVICE_CARDS,
+} from "@/lib/service-catalog";
+import { listServiceCatalog } from "@/lib/db";
+
+const FAQS = [
+  {
+    q: "Can I apply for more than one service?",
+    a: "Yes. Choose a service, review its documents and fee, then submit an application or WhatsApp enquiry. Our team can guide you through multiple applications.",
+  },
+  {
+    q: "Are the prices shown on the website current?",
+    a: "The public service pages use the live service catalog. For government charges, timelines and document requirements, our team confirms the applicable details before processing.",
+  },
+  {
+    q: "How do I send my documents?",
+    a: "Use the online application flow where available, or message Janta Telecom on WhatsApp for document guidance and a secure next step.",
+  },
+  {
+    q: "Can I track an application?",
+    a: "Yes. Applications submitted through the portal receive an Order ID that can be followed from the Track Application page.",
+  },
+];
+
+const HOT_SERVICES: {
+  title: string;
+  description: string;
+  href: string;
+  icon: LucideIcon;
+}[] = [
+  {
+    title: "Marriage Certificate",
+    description: "Registration support, document checks and appointment guidance.",
+    href: "/apply/marriage-certificate",
+    icon: HeartHandshake,
+  },
+  {
+    title: "Nikah Nama",
+    description: "Typed English, Hindi and Urdu certificates with QR verification.",
+    href: "/apply/nikah-nama",
+    icon: FileSignature,
+  },
+  {
+    title: "Gazette",
+    description: "Name, surname, religion and date-of-birth publication support.",
+    href: "/apply/gazette",
+    icon: FileText,
+  },
+  {
+    title: "Aadhaar Address Change",
+    description: "Guidance for address updates and supporting document submission.",
+    href: "/apply/aadhaar",
+    icon: MapPinHouse,
+  },
+  {
+    title: "PAN Card",
+    description: "Apply online for a new PAN, correction, reprint or minor PAN.",
+    href: "/apply/pan",
+    icon: CreditCard,
+  },
+];
+
+function money(value: number): string {
+  return `₹${value.toLocaleString("en-IN")}`;
+}
 
 export default function HomePage() {
+  const catalog = listServiceCatalog(false);
+  const serviceCards = HOMEPAGE_SERVICE_CARDS.map((config) =>
+    getServiceCardData(catalog, config)
+  );
+  const marriageTiers = catalog.filter((item) => item.moduleSlug === "marriage-certificate");
+  const nikahPackages = getNikahPackages(catalog);
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#f5faf6] text-[#10291c]">
+    <div className="min-h-screen bg-[var(--jt-surface)] text-[var(--jt-ink)]">
       <Navbar />
 
-      <main className="flex-1">
-        {/* FIRST VIEWPORT FOLD — Navbar + Hero + Charges Bar fill 100vh cleanly */}
-        <div className="lg:min-h-[calc(100vh-61px)] flex flex-col bg-[#f5faf6]">
-        {/* HERO SECTION — Seamless full-height couple framing + zero vertical seam */}
-        <section className="relative flex-1 flex items-center overflow-hidden bg-white border-b border-emerald-100">
-          {/* Mobile / Tablet background framing — Couple visible behind hero copy with soft readability veil */}
-          <div className="lg:hidden absolute inset-0 pointer-events-none">
+      <main>
+        <section className="relative isolate overflow-hidden border-b border-[var(--jt-line)] bg-white">
+          <div className="relative h-[235px] sm:absolute sm:inset-0 sm:h-auto">
             <Image
-              src="/images/hero-couple-cert.jpg"
-              alt="Happy Indian couple holding Marriage Certificate"
+              src="/images/Verified Documents Workspace.png"
+              alt="Verified documents arranged on a workspace"
               fill
               priority
               sizes="100vw"
-              className="object-cover object-[86%_18%]"
+              className="object-cover object-[70%_center] sm:object-[15%_center]"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-white/92 via-white/70 to-white/30" />
-            <div className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/30 to-white/70" />
+            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/10 to-transparent sm:hidden" />
+            <div className="absolute inset-0 hidden sm:block bg-[linear-gradient(90deg,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.94)_34%,rgba(255,255,255,0.64)_54%,rgba(255,255,255,0.05)_84%)]" />
           </div>
+          <div className="relative mx-auto flex min-h-0 w-full max-w-7xl items-center px-4 py-10 sm:min-h-[610px] sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+            <div className="jt-reveal min-w-0 w-full max-w-2xl">
+              <p className="inline-flex rounded-full border border-emerald-200 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--jt-green-dark)] shadow-sm backdrop-blur-sm sm:text-sm sm:tracking-normal">
+                Official documentation services
+              </p>
+              <p className="mt-5 text-sm font-bold text-[var(--jt-green)]">Janta Telecom · Wadala, Mumbai</p>
+              <h1 className="mt-4 max-w-xl text-4xl font-black leading-[0.98] tracking-[-0.035em] text-[var(--jt-ink)] sm:text-6xl">
+                Every document.
+                <br />
+                One trusted desk.
+              </h1>
+              <p className="mt-5 max-w-xl text-base leading-7 text-[var(--jt-muted)] sm:text-lg">
+                Complete documentation and government service assistance for identity, welfare, licences, business registrations and civil documents.
+              </p>
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Link
+                  href="#services"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--jt-green)] px-6 text-sm font-bold text-white transition-colors hover:bg-[var(--jt-green-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)] sm:w-auto"
+                >
+                  Explore services
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <a
+                  href={`https://wa.me/${JANTA_CONTACT.primaryWhatsapp}?text=${encodeURIComponent(
+                    "Hello Janta Telecom, I need help with a documentation service."
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-emerald-200 bg-white/85 px-5 text-sm font-bold text-[var(--jt-green-dark)] shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--jt-green)] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)] sm:w-auto"
+                >
+                  <WhatsAppIcon className="h-4 w-4" />
+                  WhatsApp us
+                </a>
+                <a
+                  href={`tel:${JANTA_CONTACT.phones[0]}`}
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-emerald-200 bg-white/75 px-5 text-sm font-bold text-[var(--jt-green-dark)] shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--jt-green)] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)] sm:w-auto"
+                >
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  Call now
+                </a>
+              </div>
+              <div className="mt-9 grid max-w-xl grid-cols-1 gap-3 border-t border-[var(--jt-line-soft)] pt-5 sm:grid-cols-3">
+                {[
+                  { icon: ShieldCheck, label: "Guided applications" },
+                  { icon: FileCheck2, label: "Clear document lists" },
+                  { icon: Headphones, label: "Local support" },
+                ].map(({ icon: Icon, label }) => (
+                  <div key={label} className="flex items-center gap-2 text-sm font-semibold text-[var(--jt-muted)]">
+                    <Icon className="h-4 w-4 text-[var(--jt-green)]" aria-hidden="true" />
+                    {label}
+                  </div>
+                ))}
+              </div>
+            </div>
 
-          {/* Exact aspect-[1024/524] wrapper anchored right on desktop so maskImage always starts at the image's true left edge */}
-          <div className="hidden lg:flex absolute inset-0 pointer-events-none justify-end">
-            <div
-              className="relative w-full h-full lg:w-auto lg:h-full lg:aspect-[1024/524] shrink-0"
-              style={{
-                maskImage: "linear-gradient(to right, transparent 0%, black 28%)",
-                WebkitMaskImage:
-                  "linear-gradient(to right, transparent 0%, black 28%)",
-              }}
-            >
-              <Image
-                src="/images/hero-couple-cert.jpg"
-                alt="Happy Indian couple holding Marriage Certificate"
-                fill
-                priority
-                sizes="(min-width: 1024px) 900px, 100vw"
-                className="object-cover object-right lg:object-fill"
-              />
+          </div>
+        </section>
+
+        <section id="hot-services" className="border-b border-[var(--jt-line)] bg-[var(--jt-surface)]">
+          <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl">
+                <h2 className="text-3xl font-black tracking-[-0.025em] text-[var(--jt-ink)] sm:text-4xl">
+                  Our Services
+                </h2>
+                <p className="mt-3 text-base leading-7 text-[var(--jt-muted)]">
+                  Start with the services our customers request most often.
+                </p>
+              </div>
+              <Link
+                href="/services"
+                className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold text-[var(--jt-green-dark)] underline decoration-[var(--jt-line)] underline-offset-4 transition hover:decoration-[var(--jt-green)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)] sm:self-auto"
+              >
+                View all services
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              {HOT_SERVICES.map(({ title, description, href, icon: Icon }) => (
+                <article
+                  key={title}
+                  className="group flex min-h-[252px] flex-col rounded-[1.35rem] border border-[var(--jt-line)] bg-white p-5 shadow-[0_16px_45px_rgba(18,66,43,0.07)] transition duration-300 hover:-translate-y-1 hover:border-[var(--jt-green)] hover:shadow-[0_22px_55px_rgba(18,66,43,0.14)]"
+                >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--jt-mint)] text-[var(--jt-green)] transition duration-300 group-hover:bg-[var(--jt-green)] group-hover:text-white">
+                    <Icon className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-5 text-lg font-black leading-tight text-[var(--jt-ink)]">{title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-6 text-[var(--jt-muted)]">{description}</p>
+                  <Link
+                    href={href}
+                    className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--jt-green)] px-4 text-sm font-bold text-white transition hover:bg-[var(--jt-green-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)]"
+                  >
+                    Apply Now
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </article>
+              ))}
             </div>
           </div>
+        </section>
 
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10 lg:min-h-[455px] flex items-center">
-            <div className="grid w-full gap-5 sm:gap-6 lg:grid-cols-12 items-center">
-              {/* Left Column */}
-              <div className="lg:col-span-5 space-y-3.5 sm:space-y-4">
-                <div className="inline-flex items-center rounded-full border border-emerald-200 bg-white/95 px-4 py-1 text-xs font-bold text-[#143d26] shadow-2xs">
-                  Official Documentation Services
+        <section id="services" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-sm font-bold text-[var(--jt-green)]">Services directory</p>
+              <h2 className="mt-2 text-3xl font-black tracking-[-0.025em] text-[var(--jt-ink)] sm:text-4xl">
+                The services people visit us for most
+              </h2>
+              <p className="mt-3 text-base leading-7 text-[var(--jt-muted)]">
+                Browse the essentials first. Each card leads to its service details and application flow.
+              </p>
+            </div>
+            <Link
+              href="/services"
+              className="inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-[var(--jt-line)] bg-white px-4 text-sm font-bold text-[var(--jt-green-dark)] transition hover:border-[var(--jt-green)] hover:bg-[var(--jt-mint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)] sm:self-auto"
+            >
+              View all services
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {serviceCards.map((service) => (
+              <ServiceCard key={service.serviceKey} service={service} />
+            ))}
+          </div>
+        </section>
+
+        <section className="border-y border-[var(--jt-line)] bg-white">
+          <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:py-16">
+            <div className="rounded-[1.5rem] bg-[var(--jt-green-dark)] p-6 text-white sm:p-8">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-emerald-200">
+                  <FileText className="h-5 w-5" aria-hidden="true" />
                 </div>
-
                 <div>
-                  <h1 className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-black tracking-tight text-[#082d1a] leading-[1.04]">
-                    Marriage
-                    <br />
-                    Certificate
-                  </h1>
-                  <p className="mt-2 text-lg sm:text-xl font-bold italic text-[#0b6e3b]">
-                    Make Your Relationship Official
-                  </p>
-                </div>
-
-                <p className="text-base sm:text-[15.5px] text-[#143322] lg:text-slate-700 leading-relaxed max-w-sm font-medium">
-                  Get your Marriage Certificate easily with Janta Telecom. We help
-                  you with complete guidance and smooth processing.
-                </p>
-
-                {/* Primary Reference CTAs */}
-                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
-                  <a
-                    href={`https://wa.me/${JANTA_CONTACT.primaryWhatsapp}?text=${encodeURIComponent(
-                      "Hello Janta Telecom, I need assistance with Marriage Certificate / Documentation Services."
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex justify-center items-center gap-1.5 sm:gap-2 rounded-full bg-gradient-to-r from-[#128749] to-[#08522a] px-3.5 sm:px-6 py-2.5 text-sm font-bold text-white shadow-md hover:brightness-110 transition whitespace-nowrap"
-                  >
-                    <MessageCircle className="h-4 w-4 shrink-0" />
-                    Chat on WhatsApp
-                  </a>
-                  <a
-                    href={`tel:${JANTA_CONTACT.phones[0]}`}
-                    className="inline-flex justify-center items-center gap-1.5 sm:gap-2 rounded-full border-2 border-[#0b6e3b] bg-white/95 px-3.5 sm:px-6 py-2 text-sm font-bold text-[#0b6e3b] hover:bg-emerald-50 transition whitespace-nowrap"
-                  >
-                    <Phone className="h-4 w-4 shrink-0" />
-                    Call Now
-                  </a>
-                </div>
-
-                {/* 4 Trust Icons Row — Compact 2x2 pill cards on mobile, classic 4-col icons on sm+ */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1.5 max-w-md">
-                  {[
-                    { icon: ShieldCheck, line1: "Fast & Reliable", line2: "Service" },
-                    { icon: Users, line1: "Experienced", line2: "Team" },
-                    { icon: ClipboardCheck, line1: "Complete", line2: "Guidance" },
-                    { icon: Star, line1: "Trusted by", line2: "Thousands" },
-                  ].map((t) => (
-                    <div
-                      key={t.line1}
-                      className="flex sm:flex-col items-center gap-2 sm:gap-0 rounded-xl border border-emerald-200/80 bg-white/92 backdrop-blur-xs px-2.5 py-2 text-left sm:border-0 sm:bg-transparent sm:backdrop-blur-none sm:p-0 sm:text-center shadow-2xs sm:shadow-none"
-                    >
-                      <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50/70 sm:bg-white/95 text-[#0b6e3b] shadow-2xs">
-                        <t.icon className="h-4 w-4" />
-                      </div>
-                      <div className="sm:mt-1.5 text-xs sm:text-[11px] font-bold text-[#153623] leading-tight">
-                        {t.line1} <span className="hidden sm:inline"><br /></span>
-                        {t.line2}
-                      </div>
-                    </div>
-                  ))}
+                  <p className="text-sm font-bold text-emerald-200">Marriage services</p>
+                  <h2 className="mt-1 text-2xl font-black sm:text-3xl">Marriage Certificate</h2>
                 </div>
               </div>
-
-              {/* Right Column — Clean spacer over couple background */}
-              <div className="hidden lg:block lg:col-span-7 h-[410px] pointer-events-none select-none" />
-            </div>
-          </div>
-        </section>
-
-        {/* MARRIAGE CERTIFICATE CHARGES BAR — Exact Split Dark-Green Left + White/Yellow-Pill Right */}
-        <section className="mx-auto w-full max-w-7xl px-4 mt-4 lg:-mt-3 pb-6 sm:px-6 lg:px-8 relative z-20">
-          <div className="rounded-2xl overflow-hidden border border-emerald-700/25 shadow-md flex flex-col lg:flex-row">
-            <div className="lg:w-[38%] bg-gradient-to-r from-[#074d28] via-[#0c6c39] to-[#08512a] px-4 sm:px-6 py-3.5 sm:py-4 text-white flex items-center justify-center lg:justify-start gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 border border-white/20 shrink-0">
-                <Tag className="h-4 w-4 text-amber-300" />
-              </div>
-              <span className="text-base sm:text-xl font-extrabold tracking-tight">
-                Marriage Certificate Charges
-              </span>
-            </div>
-
-            <div className="lg:w-[62%] bg-[#fbfcf7] grid grid-cols-3 divide-x divide-emerald-200/80 py-2.5 px-2 items-center">
-              {[
-                { period: "2018 onwards", price: "₹3,000" },
-                { period: "2010 – 2017", price: "₹5,000" },
-                { period: "Before 2010", price: "₹8,000" },
-              ].map((tier) => (
-                <div key={tier.period} className="px-1.5 sm:px-2 text-center">
-                  <div className="text-xs font-extrabold text-[#123522]">
-                    {tier.period}
-                  </div>
-                  <div className="mt-1 inline-block rounded-full bg-[#fef08a] px-2.5 sm:px-6 py-0.5 text-sm sm:text-lg font-black text-[#0a2f1a] shadow-2xs">
-                    {tier.price}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-        </div>
-
-        {/* 3-COLUMN INFO GRID: Required Documents | Our Process | Serving Mumbai with Trust */}
-        <section
-          id="documents"
-          className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8"
-        >
-          <div id="process" className="grid gap-5 lg:grid-cols-12 items-stretch">
-            {/* Required Documents */}
-            <div className="lg:col-span-4 rounded-2xl border border-emerald-200/80 bg-white shadow-xs overflow-hidden flex flex-col">
-              <div className="flex items-center gap-2.5 bg-gradient-to-r from-[#e2f2e6] to-[#eef8f0] px-5 py-3 border-b border-emerald-100">
-                <FileText className="h-5 w-5 text-[#0b6e3b]" />
-                <h2 className="text-base font-black text-[#0d2e1c]">
-                  Required Documents
-                </h2>
-              </div>
-              <div className="p-5 space-y-4 text-sm flex-1">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#0b6e3b]">
-                    <Users className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="font-extrabold text-[#0d2e1c]">
-                      Husband &amp; Wife
-                    </div>
-                    <ul className="mt-1 space-y-1 text-slate-700 text-sm">
-                      <li className="flex items-center gap-1.5">
-                        <Check className="h-3.5 w-3.5 text-[#0b6e3b] shrink-0" />
-                        Aadhaar Card
-                      </li>
-                      <li className="flex items-center gap-1.5">
-                        <Check className="h-3.5 w-3.5 text-[#0b6e3b] shrink-0" />
-                        PAN Card
-                      </li>
-                      <li className="flex items-center gap-1.5">
-                        <Check className="h-3.5 w-3.5 text-[#0b6e3b] shrink-0" />
-                        School Leaving Certificate
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 border-t border-emerald-100 pt-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#0b6e3b]">
-                    <UserCheck className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="font-extrabold text-[#0d2e1c]">4 Witnesses</div>
-                    <div className="mt-1 flex items-center gap-1.5 text-sm text-slate-700">
-                      <Check className="h-3.5 w-3.5 text-[#0b6e3b] shrink-0" />
-                      Aadhaar Card copy of all 4 witnesses
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 border-t border-emerald-100 pt-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#0b6e3b]">
-                    <FileCheck2 className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="font-extrabold text-[#0d2e1c]">
-                      Additional Documents
-                    </div>
-                    <ul className="mt-1 space-y-1 text-slate-700 text-sm">
-                      <li className="flex items-center gap-1.5">
-                        <Check className="h-3.5 w-3.5 text-[#0b6e3b] shrink-0" />
-                        Nikah Nama
-                      </li>
-                      <li className="flex items-center gap-1.5">
-                        <Check className="h-3.5 w-3.5 text-[#0b6e3b] shrink-0" />
-                        Wedding Card
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Our Process */}
-            <div className="lg:col-span-4 rounded-2xl border border-emerald-200/80 bg-white shadow-xs overflow-hidden flex flex-col">
-              <div className="flex items-center gap-2.5 bg-gradient-to-r from-[#e2f2e6] to-[#eef8f0] px-5 py-3 border-b border-emerald-100">
-                <Settings className="h-5 w-5 text-[#0b6e3b]" />
-                <h2 className="text-base font-black text-[#0d2e1c]">Our Process</h2>
-              </div>
-              <div className="p-5 space-y-4 text-sm flex-1 flex flex-col justify-between">
-                {[
-                  "Share your documents at our office (we will check & verify).",
-                  "We will guide you about the process and next steps.",
-                  "Documents will be submitted for registration.",
-                  "After completion, you will get your Marriage Certificate.",
-                ].map((text, idx) => (
-                  <div key={text} className="flex items-start gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0b6e3b] text-xs font-black text-white">
-                      {idx + 1}
-                    </span>
-                    <p className="text-slate-700 font-medium leading-snug pt-0.5">
-                      {text}
-                    </p>
+              <p className="mt-5 max-w-xl text-sm leading-6 text-emerald-50">
+                Still an important part of our work, with clear pricing for older and newer registrations and end-to-end appointment guidance.
+              </p>
+              <div className="mt-6 grid gap-2 sm:grid-cols-3">
+                {marriageTiers.slice(0, 3).map((tier) => (
+                  <div key={tier.subServiceKey} className="rounded-xl border border-white/15 bg-white/10 p-3">
+                    <p className="text-xs font-semibold text-emerald-100">{tier.subServiceName.replace("Marriage Certificate (", "").replace(")", "")}</p>
+                    <p className="mt-1 text-xl font-black">{money(tier.price)}</p>
                   </div>
                 ))}
               </div>
-            </div>
-
-            {/* Serving Mumbai with Trust — Gateway of India */}
-            <div className="lg:col-span-4 relative rounded-2xl border border-emerald-200/80 bg-white shadow-xs overflow-hidden min-h-[260px]">
-              <Image
-                src="/images/gateway-mumbai.jpg"
-                alt="Gateway of India - Serving Mumbai with Trust"
-                fill
-                className="object-cover object-bottom"
-              />
-              <div className="absolute inset-x-0 top-4 text-center px-4">
-                <div className="inline-block rounded-2xl bg-white/75 backdrop-blur-xs px-4 py-1.5">
-                  <div className="text-sm font-bold text-[#143d26]">Serving</div>
-                  <div className="text-xl sm:text-2xl font-black italic text-[#0b4d29] leading-none">
-                    Mumbai
-                  </div>
-                  <div className="text-xs font-bold text-[#0b6e3b] mt-0.5">
-                    with Trust
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* OUR OTHER DOCUMENTATION SERVICES — Exact 4 Cards */}
-        <section id="services" className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="h-px flex-1 bg-emerald-200" />
-            <h2 className="text-lg sm:text-xl font-black text-[#0c2d1b] text-center">
-              Our Other Documentation Services
-            </h2>
-            <div className="h-px flex-1 bg-emerald-200" />
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {[
-              {
-                title: "Marriage\nCertificate",
-                icon: Sparkles,
-                href: "#documents",
-              },
-              {
-                title: "Marriage\nRegistration Support",
-                icon: ClipboardCheck,
-                href: "#process",
-              },
-              {
-                title: "Document\nVerification",
-                icon: ShieldCheck,
-                href: "#faq",
-              },
-              {
-                title: "Other\nDocumentation Services",
-                icon: FolderKanban,
-                href: "/services",
-              },
-            ].map((item) => (
-              <a
-                key={item.title}
-                href={item.href}
-                className="group rounded-2xl border border-emerald-200/70 bg-gradient-to-b from-[#e4f3e8] to-[#f4faf5] p-3.5 sm:p-5 text-center shadow-2xs hover:shadow-md hover:border-[#0b6e3b] transition"
+              <Link
+                href="/services/marriage-certificate"
+                className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[var(--jt-green-dark)] transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#0b6e3b] shadow-2xs group-hover:scale-105 transition-transform">
-                  <item.icon className="h-6 w-6" />
-                </div>
-                <div className="mt-3 text-sm font-extrabold text-[#0d2e1c] whitespace-pre-line leading-snug">
-                  {item.title}
-                </div>
-              </a>
-            ))}
-          </div>
-        </section>
+                Marriage Certificate details
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
 
-        {/* WHY CHOOSE JANTA TELECOM BANNER — Exact Dark Green + Gold Ribbon Badge */}
-        <section id="about" className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-gradient-to-r from-[#074d28] via-[#0c6c39] to-[#08512a] p-5 sm:px-7 sm:py-5 text-white shadow-md">
-            <div className="grid gap-5 lg:grid-cols-12 items-center">
-              <div className="lg:col-span-4 flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-400 text-[#083d20] shadow-xs">
-                  <Award className="h-7 w-7" />
-                </div>
-                <div className="text-lg sm:text-xl font-extrabold leading-tight">
-                  Why Choose
-                  <br />
-                  Janta Telecom?
-                </div>
-              </div>
-
-              <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-5 gap-3 sm:divide-x sm:divide-white/20 text-center">
-                {[
-                  { icon: Zap, label: "Quick\nProcessing" },
-                  { icon: ShieldCheck, label: "Verified\nProcess" },
-                  { icon: Headphones, label: "Expert\nAssistance" },
-                  { icon: UserCheck, label: "End-to-End\nSupport" },
-                  { icon: Crown, label: "Trusted\nService" },
-                ].map((item, idx) => (
-                  <div
-                    key={item.label}
-                    className={`flex flex-col items-center justify-center rounded-xl bg-white/10 px-3 py-3 sm:rounded-none sm:bg-transparent sm:px-2 sm:py-0 ${
-                      idx === 4 ? "col-span-2 sm:col-span-1" : ""
-                    }`}
-                  >
-                    <item.icon className="h-6 w-6 text-amber-300" />
-                    <div className="mt-1.5 text-sm sm:text-xs font-bold whitespace-pre-line leading-tight">
-                      {item.label}
+            <div className="rounded-[1.5rem] border border-[var(--jt-line)] bg-[var(--jt-surface)] p-6 sm:p-8">
+              <p className="text-sm font-bold text-[var(--jt-green)]">Dedicated civil document desk</p>
+              <h2 className="mt-2 text-2xl font-black text-[var(--jt-ink)] sm:text-3xl">Nikah Nama packages</h2>
+              <p className="mt-3 text-sm leading-6 text-[var(--jt-muted)]">
+                Typed, polished and easy to share. Choose the package that fits your document needs.
+              </p>
+              <div className="mt-6 space-y-3">
+                {nikahPackages.map((pkg, index) => (
+                  <div key={pkg.subServiceKey} className="flex items-center justify-between gap-4 border-b border-[var(--jt-line-soft)] pb-3 last:border-0 last:pb-0">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--jt-mint)] text-xs font-black text-[var(--jt-green-dark)]">{index + 1}</span>
+                      <span className="text-sm font-bold text-[var(--jt-ink)]">{pkg.subServiceName}</span>
                     </div>
+                    <span className="shrink-0 text-lg font-black text-[var(--jt-green-dark)]">{money(pkg.price)}</span>
                   </div>
                 ))}
               </div>
+              <Link
+                href="/services/nikah-nama"
+                className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--jt-green)] px-5 text-sm font-bold text-white transition hover:bg-[var(--jt-green-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)]"
+              >
+                Explore Nikah Nama
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* EDITORIAL SHOWCASE — Images & Texts between Why Choose & Testimonials */}
-        <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="h-px flex-1 bg-emerald-200" />
-            <h2 className="text-lg sm:text-xl font-black text-[#0c2d1b] text-center">
-              Trusted Guidance at Every Step
-            </h2>
-            <div className="h-px flex-1 bg-emerald-200" />
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-3">
+        <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="grid gap-5 lg:grid-cols-3">
             {[
-              {
-                image: "/images/marriage-desk.jpg",
-                alt: "Couple consulting with Janta Telecom documentation advisor",
-                badge: "In-Office Guidance",
-                title: "Dedicated Marriage Registration Desk",
-                description:
-                  "Visit our Wadala Station office for step-by-step form preparation, witness verification, and Sub-Registrar appointment scheduling for all marriage years.",
-                href: "/process",
-                cta: "Explore Process",
-              },
-              {
-                image: "/images/doc-verification.jpg",
-                alt: "Organized legal folders and verified documentation",
-                badge: "Zero-Error Check",
-                title: "Complete Document Pre-Verification",
-                description:
-                  "We carefully verify your Aadhaar Card, PAN Card, School Leaving Certificate, Nikah Nama, Wedding Card, and 4 witness IDs before submission.",
-                href: "/process#documents",
-                cta: "View Checklist",
-              },
-              {
-                image: "/images/pan-digital-service.jpg",
-                alt: "Online PAN Card application and digital citizen portal",
-                badge: "Online Portal",
-                title: "Online PAN & Citizen Documentation",
-                description:
-                  "Apply online for New PAN Card or PAN Correction with instant Order ID, live tracking, WhatsApp slip alerts, and PDF download from your account.",
-                href: "/apply/pan",
-                cta: "Open PAN Portal",
-              },
-            ].map((card) => (
-              <div
-                key={card.title}
-                className="group rounded-2xl border border-emerald-200/80 bg-white overflow-hidden shadow-xs hover:shadow-md transition flex flex-col"
-              >
-                <div className="relative h-48 w-full overflow-hidden bg-emerald-50">
-                  <Image
-                    src={card.image}
-                    alt={card.alt}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <span className="absolute top-3 left-3 rounded-full bg-white/95 border border-emerald-200 px-3 py-1 text-xs font-extrabold text-[#084c27] shadow-2xs">
-                    {card.badge}
-                  </span>
+              { icon: Search, title: "Choose a service", copy: "Find the document or registration you need from the service directory." },
+              { icon: ClipboardCheck, title: "Share your details", copy: "Review the checklist, submit the form or ask our team on WhatsApp." },
+              { icon: CheckCircle2, title: "Track the next step", copy: "Receive your Order ID and updates as your application moves forward." },
+            ].map(({ icon: Icon, title, copy }) => (
+              <div key={title} className="flex gap-4 border-t-2 border-[var(--jt-green)] pt-5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--jt-mint)] text-[var(--jt-green)]">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
-
-                <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                  <div>
-                    <h3 className="text-base font-extrabold text-[#0c2d1b]">
-                      {card.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                      {card.description}
-                    </p>
-                  </div>
-                  <div className="pt-1">
-                    <Link
-                      href={card.href}
-                      className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-4 py-1.5 text-sm sm:text-xs font-bold text-[#084c27] hover:bg-[#0b6e3b] hover:text-white hover:border-[#0b6e3b] transition"
-                    >
-                      {card.cta}
-                    </Link>
-                  </div>
+                <div>
+                  <h3 className="text-lg font-black text-[var(--jt-ink)]">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-6 text-[var(--jt-muted)]">{copy}</p>
                 </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* WHAT OUR CLIENTS SAY — Single-Line Auto-Swiping Carousel (11 Reviews) */}
-        <section id="testimonials" className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="h-px flex-1 bg-emerald-200" />
-            <h2 className="text-lg sm:text-xl font-black text-[#0c2d1b] text-center">
-              What Our Clients Say
-            </h2>
-            <div className="h-px flex-1 bg-emerald-200" />
-          </div>
-
-          <TestimonialsCarousel />
-        </section>
-
-        {/* HOW IT WORKS? — 4 Arrow-Connected Cards + Signing Photo */}
-        <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="h-px flex-1 bg-emerald-200" />
-            <h2 className="text-lg sm:text-xl font-black text-[#0c2d1b]">
-              How It Works?
-            </h2>
-            <div className="h-px flex-1 bg-emerald-200" />
-          </div>
-
-          <div className="grid gap-5 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3 items-center">
-              {[
-                { icon: FileText, label: "Submit\nDocuments" },
-                { icon: Search, label: "Verification\n& Guidance" },
-                { icon: ClipboardCheck, label: "Registration\nSubmission" },
-                { icon: Award, label: "Receive\nMarriage Certificate" },
-              ].map((step) => (
-                <div key={step.label} className="relative flex items-center">
-                  <div className="w-full rounded-2xl border border-emerald-200/80 bg-gradient-to-b from-[#e9f6ec] to-white p-4 text-center shadow-2xs">
-                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-white border border-emerald-200 text-[#0b6e3b]">
-                      <step.icon className="h-5 w-5" />
-                    </div>
-                    <div className="mt-2.5 text-sm sm:text-xs font-extrabold text-[#0d2e1c] whitespace-pre-line leading-snug">
-                      {step.label}
-                    </div>
-                  </div>
-                </div>
-              ))}
+        <section className="bg-[var(--jt-green-dark)] text-white">
+          <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:px-8 lg:py-16">
+            <div>
+              <p className="text-sm font-bold text-emerald-200">Need a human answer?</p>
+              <h2 className="mt-2 text-3xl font-black tracking-[-0.025em] sm:text-4xl">Talk to the Janta Telecom team.</h2>
+              <p className="mt-3 max-w-lg text-sm leading-6 text-emerald-50">
+                Send the service name and your question. We will tell you what documents to keep ready and which application flow to use.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href={`https://wa.me/${JANTA_CONTACT.primaryWhatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[var(--jt-green-dark)] transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <WhatsAppIcon className="h-4 w-4" />
+                  WhatsApp enquiry
+                </a>
+                <a
+                  href={`tel:${JANTA_CONTACT.phones[0]}`}
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/30 px-5 text-sm font-bold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  Call {JANTA_CONTACT.phones[0]}
+                </a>
+              </div>
             </div>
-
-            <div className="lg:col-span-4">
-              <div className="rounded-2xl overflow-hidden border border-emerald-200 shadow-xs bg-white">
-                <Image
-                  src="/images/signing-hands.jpg"
-                  alt="Signing Marriage Registration Certificate"
-                  width={900}
-                  height={500}
-                  className="w-full h-44 object-cover"
-                />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl border border-white/15 bg-white/10 p-5">
+                <Users className="h-5 w-5 text-emerald-200" aria-hidden="true" />
+                <p className="mt-8 text-lg font-black">Local, practical guidance</p>
+                <p className="mt-1 text-sm leading-6 text-emerald-100">Support from our Wadala documentation desk.</p>
+              </div>
+              <div className="rounded-2xl border border-white/15 bg-white/10 p-5">
+                <FileCheck2 className="h-5 w-5 text-emerald-200" aria-hidden="true" />
+                <p className="mt-8 text-lg font-black">One clear checklist</p>
+                <p className="mt-1 text-sm leading-6 text-emerald-100">Know what to prepare before you apply.</p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* WHO CAN APPLY? & KEY BENEFITS — 3-Column Strip */}
-        <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="grid gap-5 lg:grid-cols-12 items-stretch">
-            <div className="lg:col-span-3 relative rounded-2xl overflow-hidden border border-emerald-200 bg-white shadow-xs min-h-[190px]">
-              <Image
-                src="/images/couple-hands.jpg"
-                alt="Married couple holding hands"
-                fill
-                className="object-cover"
-              />
-            </div>
-
-            <div className="lg:col-span-5 rounded-2xl border border-emerald-200/80 bg-white p-6 shadow-xs flex flex-col justify-center">
-              <div className="flex items-center gap-2.5 mb-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-[#0b6e3b]">
-                  <Users className="h-4 w-4" />
-                </div>
-                <h2 className="text-lg font-black text-[#0c2d1b]">
-                  Who Can Apply?
-                </h2>
-              </div>
-              <ul className="space-y-2 text-sm font-semibold text-slate-700">
-                {[
-                  "Married Couple (Husband & Wife)",
-                  "Both Indian Citizens",
-                  "Valid Proof of Marriage",
-                  "As per Government Rules (Maharashtra)",
-                ].map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#0b6e3b] shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="lg:col-span-4 rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-[#eff7f1] to-[#fef9e7] p-6 shadow-xs flex flex-col justify-center">
-              <div className="flex items-center gap-2.5 mb-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0b6e3b] border border-emerald-200">
-                  <FileCheck2 className="h-4 w-4" />
-                </div>
-                <h2 className="text-lg font-black text-[#0c2d1b]">Key Benefits</h2>
-              </div>
-              <ul className="space-y-2 text-sm font-semibold text-slate-700">
-                {[
-                  "Hassle-Free Process",
-                  "Transparent Charges",
-                  "Step-by-Step Guidance",
-                  "Time-Saving Service",
-                ].map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#0b6e3b] shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <section className="mx-auto grid w-full max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:px-8 lg:py-20">
+          <div>
+            <p className="text-sm font-bold text-[var(--jt-green)]">Questions, answered</p>
+            <h2 className="mt-2 text-3xl font-black tracking-[-0.025em] text-[var(--jt-ink)]">Before you apply</h2>
+            <p className="mt-3 max-w-md text-base leading-7 text-[var(--jt-muted)]">A quick overview of how online applications, document sharing and tracking work.</p>
           </div>
+          <FaqAccordion items={FAQS} />
         </section>
 
-        {/* FREQUENTLY ASKED QUESTIONS + MUMBAI WATERFRONT */}
-        <section id="faq" className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-          <div className="grid gap-6 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-7 space-y-4">
-              <div className="flex items-center gap-2.5">
-                <HelpCircle className="h-6 w-6 text-[#0b6e3b]" />
-                <h2 className="text-xl sm:text-2xl font-black text-[#0c2d1b]">
-                  Frequently Asked Questions
-                </h2>
-              </div>
-              <FaqAccordion />
-            </div>
-
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl overflow-hidden border border-emerald-200 bg-white shadow-xs">
-                <Image
-                  src="/images/mumbai-waterfront.jpg"
-                  alt="Mumbai Skyline Waterfront"
-                  width={1000}
-                  height={560}
-                  className="w-full h-56 sm:h-64 object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* BOTTOM EMERALD CTA PILL BANNER */}
-        <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-gradient-to-r from-[#074d28] via-[#0c6c39] to-[#08512a] p-6 sm:px-8 sm:py-6 text-white shadow-md flex flex-col md:flex-row items-center justify-between gap-5">
-            <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-3 sm:gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-300">
-                <FileCheck2 className="h-7 w-7" />
-              </div>
+        <section className="border-t border-[var(--jt-line)] bg-white">
+          <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 className="text-lg sm:text-2xl font-black">
-                  Get Your Marriage Certificate Today!
-                </h2>
-                <p className="text-sm text-emerald-100 mt-0.5">
-                  Contact Janta Telecom for complete support and quick processing.
-                </p>
+                <p className="text-sm font-bold text-[var(--jt-green)]">From our customers</p>
+                <h2 className="mt-2 text-3xl font-black tracking-[-0.025em] text-[var(--jt-ink)]">A better experience starts with clarity.</h2>
               </div>
+              <Link href="/testimonials" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--jt-green-dark)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)]">
+                Read all testimonials <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
-
-            <a
-              href={`https://wa.me/${JANTA_CONTACT.primaryWhatsapp}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-[#084c27] shadow-sm hover:bg-emerald-50 transition shrink-0"
-            >
-              <MessageCircle className="h-4 w-4 text-[#0b6e3b]" />
-              Call / WhatsApp Now
-            </a>
+            <div className="mt-8"><TestimonialsCarousel /></div>
           </div>
         </section>
       </main>

@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ChevronDown, Menu, Phone, X } from "lucide-react";
+import { ChevronDown, Menu, Phone, PhoneCall, X } from "lucide-react";
 import { JANTA_CONTACT } from "@/lib/constants";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JantaLogo } from "./JantaLogo";
 
 const NAV_ITEMS = [
@@ -22,9 +23,9 @@ const PAN_MENU_ITEMS = [
 ];
 
 const ACTIVE_PILL_CLASS =
-  "bg-gradient-to-r from-[#128749] to-[#08522a] text-white font-bold shadow-xs";
+  "bg-[var(--jt-green)] text-white font-bold shadow-xs";
 const IDLE_PILL_CLASS =
-  "text-slate-700 hover:bg-emerald-50 hover:text-[#0b6e3b]";
+  "text-slate-700 hover:bg-emerald-50 hover:text-[var(--jt-green)]";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -41,8 +42,8 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-emerald-100/90 bg-white/95 backdrop-blur-md shadow-2xs">
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8 py-2.5">
-        <Link href="/" className="min-w-0 flex-1 lg:flex-initial lg:shrink-0">
+      <div className="relative mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 lg:px-8">
+        <Link href="/" className="min-w-0 w-full pr-14 lg:w-auto lg:flex-initial lg:shrink-0 lg:pr-0">
           <JantaLogo compact />
         </Link>
 
@@ -50,7 +51,7 @@ export function Navbar() {
         <nav className="hidden lg:flex items-center gap-0.5 text-[14px] font-semibold whitespace-nowrap">
           <Link
             href="/"
-            className={`px-3.5 py-1.5 rounded-full whitespace-nowrap transition-all ${
+            className={`px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors ${
               pathname === "/" ? ACTIVE_PILL_CLASS : IDLE_PILL_CLASS
             }`}
           >
@@ -63,7 +64,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-2.5 py-1.5 rounded-full whitespace-nowrap transition-all ${
+                className={`px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors ${
                   isActive ? ACTIVE_PILL_CLASS : IDLE_PILL_CLASS
                 }`}
               >
@@ -80,7 +81,7 @@ export function Navbar() {
           >
             <Link
               href="/apply/pan"
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full whitespace-nowrap transition-all ${
+              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full whitespace-nowrap transition-colors ${
                 isPanRoute
                   ? ACTIVE_PILL_CLASS
                   : "text-[#0b6e3b] hover:bg-emerald-50"
@@ -98,7 +99,7 @@ export function Navbar() {
                       key={sub.href}
                       href={sub.href}
                       onClick={() => setPanDropdownOpen(false)}
-                      className="block rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-[#0b6e3b] whitespace-nowrap"
+                  className="block rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-[var(--jt-green)] whitespace-nowrap"
                     >
                       {sub.label}
                     </Link>
@@ -109,25 +110,30 @@ export function Navbar() {
           </div>
         </nav>
 
-        {/* Right Call / WhatsApp Pill */}
+        {/* Right call and WhatsApp actions */}
         <div className="hidden lg:flex items-center shrink-0">
           <a
             href={`https://wa.me/${JANTA_CONTACT.primaryWhatsapp}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#128749] to-[#08522a] px-5 py-2 text-xs font-bold text-white shadow-sm hover:brightness-110 transition whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-full bg-[var(--jt-green)] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[var(--jt-green-dark)] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)]"
           >
-            <span className="flex h-4 w-4 items-center justify-center rounded-full border border-white/80">
-              <Phone className="h-2.5 w-2.5" />
-            </span>
-            Call / WhatsApp
+            <WhatsAppIcon className="h-3.5 w-3.5" />
+            WhatsApp
+          </a>
+          <a
+            href={`tel:${JANTA_CONTACT.phones[0]}`}
+            className="ml-2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--jt-line)] bg-white text-[var(--jt-green-dark)] transition-colors hover:bg-[var(--jt-mint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)]"
+            aria-label={`Call Janta Telecom at ${JANTA_CONTACT.phones[0]}`}
+          >
+            <PhoneCall className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
 
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          className="lg:hidden inline-flex items-center justify-center rounded-lg border border-emerald-200 p-2 text-emerald-800 hover:bg-emerald-50 shrink-0"
+          className="fixed right-3 top-2 z-50 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-emerald-200 bg-white p-2 text-emerald-800 shadow-sm hover:bg-emerald-50 shrink-0 lg:hidden"
           aria-label="Toggle Menu"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -172,7 +178,7 @@ export function Navbar() {
                 key={sub.href}
                 href={sub.href}
                 onClick={closeMobileAfterTap}
-                className="flex items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5 text-sm sm:text-xs font-bold text-[#084c27] text-center hover:bg-emerald-100 active:scale-[0.98] transition"
+                className="flex min-h-11 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5 text-sm sm:text-xs font-bold text-[#084c27] text-center hover:bg-emerald-100 active:scale-[0.98] transition-colors"
               >
                 {sub.label}
               </Link>
@@ -182,10 +188,17 @@ export function Navbar() {
             href={`https://wa.me/${JANTA_CONTACT.primaryWhatsapp}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#128749] to-[#08522a] px-4 py-2.5 text-sm font-bold text-white"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--jt-green)] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[var(--jt-green-dark)]"
           >
-            <Phone className="h-3.5 w-3.5" />
-            Call / WhatsApp
+            <WhatsAppIcon className="h-3.5 w-3.5" />
+            WhatsApp
+          </a>
+          <a
+            href={`tel:${JANTA_CONTACT.phones[0]}`}
+            className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--jt-line)] bg-white px-4 py-2.5 text-sm font-bold text-[var(--jt-green-dark)] transition-colors hover:bg-[var(--jt-mint)]"
+          >
+            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+            Call {JANTA_CONTACT.phones[0]}
           </a>
         </div>
       )}

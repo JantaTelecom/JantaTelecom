@@ -9,11 +9,11 @@ import {
   Download,
   ExternalLink,
   FileCheck2,
-  MessageCircle,
   Send,
   ShieldCheck,
   UploadCloud,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import {
   CORRECTION_FIELD_LABELS,
   ORDER_STATUS_META,
@@ -594,7 +594,7 @@ export function AdminOrderDetailClient({ orderId }: { orderId: string }) {
           <div className="rounded-3xl border border-emerald-200 bg-white p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-                <MessageCircle className="h-5 w-5 text-[#0e713c]" />
+                <WhatsAppIcon className="h-5 w-5 text-[#0e713c]" />
                 WhatsApp Notification History
               </div>
               <button

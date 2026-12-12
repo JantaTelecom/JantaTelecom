@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, MessageCircle } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
 
 export function ContactFormClient() {
@@ -110,7 +111,7 @@ export function ContactFormClient() {
         type="submit"
         className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#128749] to-[#08522a] px-6 py-3 text-sm font-bold text-white shadow-sm hover:brightness-110 transition cursor-pointer"
       >
-        <MessageCircle className="h-4 w-4" />
+        <WhatsAppIcon className="h-4 w-4" />
         Send Inquiry on WhatsApp
       </button>
     </form>

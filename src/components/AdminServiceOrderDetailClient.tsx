@@ -8,11 +8,11 @@ import {
   Download,
   ExternalLink,
   FileCheck2,
-  MessageCircle,
   QrCode,
   ShieldCheck,
   UploadCloud,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import type {
   Branch,
   OrderEvent,
@@ -528,7 +528,7 @@ export function AdminServiceOrderDetailClient({
           {/* WhatsApp Logs */}
           <div className="rounded-3xl border border-emerald-200 bg-white p-6 shadow-xs space-y-3">
             <div className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-              <MessageCircle className="h-4 w-4 text-[#0b6e3b]" />
+              <WhatsAppIcon className="h-4 w-4 text-[#0b6e3b]" />
               WhatsApp Alerts ({whatsappLogs.length})
             </div>
             {whatsappLogs.map((log) => (

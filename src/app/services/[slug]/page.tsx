@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, FileCheck2, MessageCircle, Phone, QrCode, ShieldCheck } from "lucide-react";
+import { CheckCircle2, FileCheck2, Phone, QrCode, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
 import { listServiceCatalog } from "@/lib/db";
 import { getDigitalModuleBySlug } from "@/lib/modules";
@@ -56,7 +57,7 @@ export default async function ServiceModuleDetailPage({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border-2 border-[#0b6e3b] bg-white px-6 py-2.5 text-sm font-bold text-[#0b6e3b] hover:bg-emerald-50"
               >
-                <MessageCircle className="h-4 w-4" />
+                <WhatsAppIcon className="h-4 w-4" />
                 Enquiry on WhatsApp
               </a>
               {mod.supportsQrVerification && (

@@ -8,7 +8,6 @@ import {
   FileCheck2,
   Headphones,
   MapPin,
-  MessageCircle,
   Phone,
   ShieldCheck,
   Sparkles,
@@ -18,6 +17,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
 
 export default function AboutPage() {
@@ -307,7 +307,7 @@ export default function AboutPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-[#084c27] hover:bg-emerald-50 transition"
               >
-                <MessageCircle className="h-4 w-4 text-[#0b6e3b]" />
+                <WhatsAppIcon className="h-4 w-4 text-[#0b6e3b]" />
                 Chat on WhatsApp
               </a>
               <a

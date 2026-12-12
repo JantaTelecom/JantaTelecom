@@ -4,7 +4,6 @@ import {
   CreditCard,
   FileCheck2,
   HelpCircle,
-  MessageCircle,
   Phone,
   Search,
   ShieldCheck,
@@ -13,6 +12,7 @@ import {
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FaqAccordion, type FaqItem } from "@/components/FaqAccordion";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
 
 const PAN_FAQS: FaqItem[] = [
@@ -86,7 +86,7 @@ export default function FaqPage() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-5 py-2.5 text-sm font-bold text-[#084c27] hover:bg-emerald-100 transition"
                   >
-                    <MessageCircle className="h-4 w-4 text-[#0b6e3b]" />
+                    <WhatsAppIcon className="h-4 w-4 text-[#0b6e3b]" />
                     Ask on WhatsApp
                   </a>
                 </div>
@@ -256,7 +256,7 @@ export default function FaqPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-[#084c27] hover:bg-emerald-50 transition"
               >
-                <MessageCircle className="h-4 w-4 text-[#0b6e3b]" />
+                <WhatsAppIcon className="h-4 w-4 text-[#0b6e3b]" />
                 Chat on WhatsApp
               </a>
               <a

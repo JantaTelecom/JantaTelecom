@@ -52,7 +52,7 @@ export function JantaLogo({
 
       <div className="min-w-0">
         <div
-          className={`font-black tracking-tight text-[#083d20] leading-none whitespace-nowrap ${
+          className={`font-black tracking-tight text-[#083d20] leading-none whitespace-nowrap overflow-hidden text-ellipsis ${
             large ? "text-lg sm:text-xl" : "text-sm sm:text-lg"
           }`}
         >

@@ -4,7 +4,6 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   AlertCircle,
-  MessageCircle,
   RefreshCw,
   ShieldCheck,
 } from "lucide-react";
@@ -13,6 +12,7 @@ import {
   JANTA_CONTACT,
   PAN_SERVICES,
 } from "@/lib/constants";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import type {
   ApplicantCategory,
   CorrectionField,
@@ -808,7 +808,7 @@ export function PanApplicationWizard() {
               onClick={handlePayAndSubmit}
               className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-gradient-to-r from-[#0e713c] to-[#08522a] px-6 sm:px-7 py-3 text-sm font-black text-white shadow-md hover:brightness-110 disabled:opacity-60 transition cursor-pointer"
             >
-              <MessageCircle className="h-4 w-4" />
+              <WhatsAppIcon className="h-4 w-4" />
               {submitting
                 ? "Submitting & Opening WhatsApp..."
                 : "Submit Application on WhatsApp"}

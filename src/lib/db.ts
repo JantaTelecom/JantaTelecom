@@ -1056,6 +1056,8 @@ function seedPlatformModules(db: DatabaseSync): void {
     }
   }
 
+  migrateCatalogPricing(db);
+
   const svcOrderCount = (
     db.prepare("SELECT COUNT(*) as c FROM service_orders").get() as { c: number }
   ).c;
@@ -1216,6 +1218,74 @@ function seedPlatformModules(db: DatabaseSync): void {
       });
     }
   }
+}
+
+function migrateCatalogPricing(db: DatabaseSync): void {
+  const migrations = [
+    ["TYPED_NIKAH", 1200, 499, "Basic Nikah Nama"],
+    ["OLD_NIKAH_DIGITIZE", 1500, 799, "Standard Nikah Nama"],
+    ["TRILINGUAL_NIKAH", 2000, 1499, "Advance Nikah Nama"],
+    ["AADHAAR_UPDATE_HELP", 200, 500, "Aadhaar Address Change"],
+    ["NEW_VOTER", 200, 300, "Voter ID Application"],
+    ["VOTER_CORRECTION", 200, 300, "Voter ID Correction (Form 8)"],
+    ["VOTER_ADDRESS", 200, 300, "Constituency / Address Change"],
+    ["VOTER_DOWNLOAD", 100, 300, "e-EPIC Download Assistance"],
+    ["NEW_ESHRAM", 150, 200, "New e-Shram Card Application"],
+    ["ESHRAM_CORRECTION", 150, 200, "e-Shram Profile Correction"],
+    ["ESHRAM_DOWNLOAD", 100, 200, "Existing e-Shram Card PDF"],
+    ["NEW_GUMASTA", 1200, 500, "Gumasta Online"],
+    ["GUMASTA_RENEWAL", 900, 500, "Gumasta Renewal / Intimation"],
+    ["GUMASTA_CORRECTION", 800, 500, "Gumasta Correction / Address Change"],
+    ["NEW_PCC", 800, 500, "Police Verification"],
+    ["PCC_RENEWAL", 600, 500, "PCC Appointment & Document Check"],
+    ["GAZETTE_NAME_CHANGE", 2500, 1200, "Gazette Application"],
+    ["GAZETTE_FULL", 3000, 1200, "Full Name / Religion / DOB Gazette"],
+    ["NEW_ABHA", 150, 300, "Ayushman ID Application"],
+    ["ABHA_DOWNLOAD", 100, 300, "Ayushman ID Download Assistance"],
+    ["AYUSHMAN_HELP", 200, 300, "Ayushman PM-JAY Card Assistance"],
+    ["NEW_LL", 1200, 5500, "Learning Licence (LL) Assistance"],
+    ["NEW_DL", 1800, 5500, "Permanent Driving Licence Assistance"],
+    ["DL_RENEWAL", 1000, 5500, "DL Renewal / Address / Correction"],
+  ] as const;
+  const update = db.prepare(
+    `UPDATE service_catalog
+     SET price = ?, sub_service_name = ?
+     WHERE sub_service_key = ? AND price = ?`
+  );
+  for (const [key, oldPrice, newPrice, name] of migrations) {
+    update.run(newPrice, name, key, oldPrice);
+  }
+
+  const fssaiFiveYear = db
+    .prepare("SELECT id FROM service_catalog WHERE sub_service_key = ? LIMIT 1")
+    .get("FSSAI_5_YEAR") as { id: number } | undefined;
+  if (!fssaiFiveYear) {
+    db.prepare(
+      `INSERT INTO service_catalog (
+        module_slug, module_title, category, sub_service_key, sub_service_name,
+        price, timeline, description, is_active
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`
+    ).run(
+      "fssai",
+      "FSSAI Food Licence",
+      "Business & Licences",
+      "FSSAI_5_YEAR",
+      "FSSAI Licence — 5 Years",
+      2500,
+      "5–10 Working Days",
+      "Basic FoSCoS registration for five years."
+    );
+  }
+  db.prepare(
+    `UPDATE service_catalog
+     SET sub_service_name = ?, description = ?
+     WHERE sub_service_key = ? AND sub_service_name = ?`
+  ).run(
+    "FSSAI Licence — 1 Year",
+    "Basic FoSCoS registration for one year.",
+    "FSSAI_BASIC",
+    "FSSAI Basic Registration (Up to 12L)"
+  );
 }
 
 export function listBranches(): Branch[] {

@@ -5,9 +5,9 @@ import { useState } from "react";
 import {
   AlertCircle,
   Globe,
-  MessageCircle,
   ShieldCheck,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
 import { LANG_LABELS, UI_TRANSLATIONS, type AppLang } from "@/lib/i18n";
 import type { DigitalServiceModule } from "@/lib/modules";
@@ -567,7 +567,7 @@ export function GenericServiceWizard({
               onClick={handleSubmitOrder}
               className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-gradient-to-r from-[#128749] to-[#08522a] px-6 sm:px-7 py-3 text-sm font-black text-white shadow-md hover:brightness-110 disabled:opacity-60 cursor-pointer"
             >
-              <MessageCircle className="h-4 w-4" />
+              <WhatsAppIcon className="h-4 w-4" />
               {submitting
                 ? "Submitting & Opening WhatsApp..."
                 : "Submit Application on WhatsApp"}

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Janta Telecom | Online PAN Card & Documentation Service Centre",
+  title: "Janta Telecom | Documentation & Government Services Centre",
   description:
-    "Apply online for New PAN Card, PAN Correction, Reprint, and Documentation Services with Janta Telecom Mumbai. Upload documents, pay online, track Order ID, and download acknowledgement slip.",
+    "Janta Telecom Mumbai helps with Voter ID, Driving Licence, e-Shram, Ayushman ID, Aadhaar updates, business licences, Marriage Certificate, PAN and more.",
 };
 
 export default function RootLayout({

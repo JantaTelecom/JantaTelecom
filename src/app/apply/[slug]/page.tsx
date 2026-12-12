@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { CheckCircle2, FileCheck2, MessageCircle, QrCode, ShieldCheck } from "lucide-react";
+import { CheckCircle2, FileCheck2, QrCode, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { GenericServiceWizard } from "@/components/GenericServiceWizard";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
 import { listBranches, listServiceCatalog } from "@/lib/db";
 import { getDigitalModuleBySlug } from "@/lib/modules";
@@ -138,7 +139,7 @@ export default async function ApplyModulePage({
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-black text-[#084c27]"
                 >
-                  <MessageCircle className="h-4 w-4 text-[#0b6e3b]" />
+                  <WhatsAppIcon className="h-4 w-4 text-[#0b6e3b]" />
                   WhatsApp Enquiry
                 </a>
               </div>

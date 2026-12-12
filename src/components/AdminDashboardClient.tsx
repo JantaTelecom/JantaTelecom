@@ -10,7 +10,6 @@ import {
   IndianRupee,
   Lock,
   LogOut,
-  MessageCircle,
   Plus,
   QrCode,
   RefreshCw,
@@ -19,6 +18,7 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { PAN_SERVICES } from "@/lib/constants";
 import { DIGITAL_MODULES } from "@/lib/modules";
 import type {
@@ -843,7 +843,7 @@ export function AdminDashboardClient() {
           {/* WhatsApp Log */}
           <div className="rounded-3xl border border-emerald-200 bg-white p-6 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-base font-extrabold text-slate-900">
-              <MessageCircle className="h-5 w-5 text-[#0b6e3b]" />
+              <WhatsAppIcon className="h-5 w-5 text-[#0b6e3b]" />
               Automatic WhatsApp Notification Log
             </div>
             {whatsappLogs.length === 0 ? (
