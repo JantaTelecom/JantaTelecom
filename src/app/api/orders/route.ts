@@ -15,6 +15,8 @@ import {
   listWhatsAppLogs,
 } from "@/lib/db";
 import { saveUploadedFile } from "@/lib/storage";
+import { isImageKitConfigured, uploadToImageKit } from "@/lib/imagekit";
+import { mirrorApplication, type MirroredDocument } from "@/lib/supabase/mirror";
 import type {
   ApplicantCategory,
   CorrectionDetails,
@@ -146,32 +148,24 @@ export async function POST(req: Request) {
     const signatureFile = formData.get("signatureDoc");
     const existingPanFile = formData.get("existingPanDoc");
 
+    if (!(aadhaarFile instanceof File) || aadhaarFile.size <= 0) {
+      return NextResponse.json({ error: "Please upload the Aadhaar document." }, { status: 400 });
+    }
+    if (!(photoFile instanceof File) || photoFile.size <= 0) {
+      return NextResponse.json({ error: "Please upload a passport-size photograph." }, { status: 400 });
+    }
+    if (!(signatureFile instanceof File) || signatureFile.size <= 0) {
+      return NextResponse.json({ error: "Please upload your signature." }, { status: 400 });
+    }
+    if (serviceConfig.requiresExistingPan && (!(existingPanFile instanceof File) || existingPanFile.size <= 0)) {
+      return NextResponse.json({ error: "Please upload the existing PAN document." }, { status: 400 });
+    }
+
     const orderId = generateNextOrderId();
 
-    const savedAadhaar =
-      aadhaarFile instanceof File && aadhaarFile.size > 0
-        ? await saveUploadedFile({
-            orderId,
-            kind: "aadhaar",
-            file: aadhaarFile,
-          })
-        : { relativePath: "", originalName: "Shared on WhatsApp" };
-    const savedPhoto =
-      photoFile instanceof File && photoFile.size > 0
-        ? await saveUploadedFile({
-            orderId,
-            kind: "photo",
-            file: photoFile,
-          })
-        : { relativePath: "", originalName: "Shared on WhatsApp" };
-    const savedSignature =
-      signatureFile instanceof File && signatureFile.size > 0
-        ? await saveUploadedFile({
-            orderId,
-            kind: "signature",
-            file: signatureFile,
-          })
-        : { relativePath: "", originalName: "Shared on WhatsApp" };
+    const savedAadhaar = await saveUploadedFile({ orderId, kind: "aadhaar", file: aadhaarFile });
+    const savedPhoto = await saveUploadedFile({ orderId, kind: "photo", file: photoFile });
+    const savedSignature = await saveUploadedFile({ orderId, kind: "signature", file: signatureFile });
 
     let savedExistingPan: { relativePath: string; originalName: string } | null = null;
     if (existingPanFile instanceof File && existingPanFile.size > 0) {
@@ -182,12 +176,36 @@ export async function POST(req: Request) {
       });
     }
 
+    const remoteDocuments: MirroredDocument[] = [];
+    const uploadDocument = async (key: string, label: string, file: File, localPath: string, originalName: string) => {
+      const remote = isImageKitConfigured()
+        ? await uploadToImageKit({ file, folder: `/janta-telecom/applications/${orderId}`, isPrivateFile: true })
+        : null;
+      remoteDocuments.push({
+        key,
+        label,
+        fileName: originalName,
+        localPath,
+        fileId: remote?.fileId,
+        url: remote?.url,
+        mimeType: file.type || undefined,
+        sizeBytes: file.size,
+      });
+    };
+    await uploadDocument("aadhaarDoc", "Aadhaar Card", aadhaarFile, savedAadhaar.relativePath, savedAadhaar.originalName);
+    await uploadDocument("photoDoc", "Passport Photo", photoFile, savedPhoto.relativePath, savedPhoto.originalName);
+    await uploadDocument("signatureDoc", "Signature", signatureFile, savedSignature.relativePath, savedSignature.originalName);
+    if (savedExistingPan && existingPanFile instanceof File) {
+      await uploadDocument("existingPanDoc", "Existing PAN Card", existingPanFile, savedExistingPan.relativePath, savedExistingPan.originalName);
+    }
+
     const session = await getCustomerSession();
     const customer = session
       ? {
           id: session.customerId,
           fullName: session.fullName,
           mobile: session.mobile,
+          email,
         }
       : createOrGetCustomer({
           fullName,
@@ -235,6 +253,44 @@ export async function POST(req: Request) {
       signatureDocName: savedSignature.originalName,
       existingPanDocPath: savedExistingPan?.relativePath || null,
       existingPanDocName: savedExistingPan?.originalName || null,
+    });
+
+    await mirrorApplication({
+      orderId: order.orderId,
+      serviceSlug: "pan-card",
+      serviceTitle: "PAN Card",
+      subServiceKey: order.serviceType,
+      subServiceName: serviceConfig.title,
+      branchId: order.branchId || "WADALA_WEST",
+      applicantName: order.fullName,
+      mobile: order.mobile,
+      email: order.email,
+      formData: {
+        applicantCategory: order.applicantCategory,
+        nameOnPan: order.nameOnPan,
+        fatherName: order.fatherName,
+        dob: order.dob,
+        gender: order.gender,
+        aadhaarNumber: order.aadhaarNumber,
+        addressLine: order.addressLine,
+        city: order.city,
+        state: order.state,
+        pincode: order.pincode,
+        existingPanNumber: order.existingPanNumber,
+        correctionDetails: order.correctionDetails,
+      },
+      feeAmount: order.feeAmount,
+      paymentMethod: order.paymentMethod,
+      paymentTxnId: order.paymentTxnId,
+      status: order.status,
+      paymentStatus: order.paymentStatus,
+      customer: {
+        legacyId: customer.id,
+        fullName: customer.fullName,
+        mobile: customer.mobile,
+        email: customer.email,
+      },
+      documents: remoteDocuments,
     });
 
     const docToken = createOrderDocToken(order.orderId);

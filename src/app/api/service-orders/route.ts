@@ -15,7 +15,9 @@ import {
   listWhatsAppLogs,
 } from "@/lib/db";
 import { getDigitalModuleBySlug } from "@/lib/modules";
+import { isImageKitConfigured, uploadToImageKit } from "@/lib/imagekit";
 import { saveGenericOrderFile } from "@/lib/storage";
+import { mirrorApplication, type MirroredDocument } from "@/lib/supabase/mirror";
 import type { ServiceOrderAttachment } from "@/lib/types";
 
 export async function GET() {
@@ -61,7 +63,7 @@ export async function POST(req: Request) {
     const mobile = String(formData.get("mobile") || "").replace(/\D/g, "");
     const email = String(formData.get("email") || "").trim();
     const accountPassword = String(formData.get("accountPassword") || "password123");
-    const paymentMethod = String(formData.get("paymentMethod") || "UPI").trim();
+    const paymentMethod = String(formData.get("paymentMethod") || "Online Application").trim();
     const paymentTxnId =
       String(formData.get("paymentTxnId") || "").trim() ||
       `PAY-JT-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
@@ -87,22 +89,47 @@ export async function POST(req: Request) {
 
     const orderId = generateNextServiceOrderId(moduleSlug);
     const attachments: ServiceOrderAttachment[] = [];
+    const documents: MirroredDocument[] = [];
 
     for (const up of mod.uploadFields) {
       const file = formData.get(`file_${up.key}`);
-      if (file instanceof File && file.size > 0) {
-        const saved = await saveGenericOrderFile({
-          orderId,
-          fieldKey: up.key,
-          file,
-        });
-        attachments.push({
-          key: up.key,
-          label: up.label.replace(" *", ""),
-          path: saved.relativePath,
-          originalName: saved.originalName,
-        });
+      if (!(file instanceof File) || file.size <= 0) {
+        if (up.required) {
+          return NextResponse.json(
+            { error: `Please upload "${up.label.replace(" *", "")}".` },
+            { status: 400 }
+          );
+        }
+        continue;
       }
+      const saved = await saveGenericOrderFile({ orderId, fieldKey: up.key, file });
+      const remote = isImageKitConfigured()
+        ? await uploadToImageKit({
+            file,
+            folder: `/janta-telecom/applications/${orderId}`,
+            isPrivateFile: true,
+          })
+        : null;
+      attachments.push({
+        key: up.key,
+        label: up.label.replace(" *", ""),
+        path: saved.relativePath,
+        originalName: saved.originalName,
+        fileId: remote?.fileId,
+        remoteUrl: remote?.url,
+        mimeType: file.type || undefined,
+        sizeBytes: file.size,
+      });
+      documents.push({
+        key: up.key,
+        label: up.label.replace(" *", ""),
+        fileName: saved.originalName,
+        localPath: saved.relativePath,
+        fileId: remote?.fileId,
+        url: remote?.url,
+        mimeType: file.type || undefined,
+        sizeBytes: file.size,
+      });
     }
 
     const session = await getCustomerSession();
@@ -111,6 +138,7 @@ export async function POST(req: Request) {
           id: session.customerId,
           fullName: session.fullName,
           mobile: session.mobile,
+          email,
         }
       : createOrGetCustomer({
           fullName: applicantName,
@@ -143,6 +171,31 @@ export async function POST(req: Request) {
       feeAmount: catalogItem.price,
       paymentMethod,
       paymentTxnId,
+    });
+
+    await mirrorApplication({
+      orderId: order.orderId,
+      serviceSlug: order.moduleSlug,
+      serviceTitle: order.moduleTitle,
+      subServiceKey: order.subServiceKey,
+      subServiceName: order.subServiceName,
+      branchId: order.branchId,
+      applicantName: order.applicantName,
+      mobile: order.mobile,
+      email: order.email,
+      formData: order.formData,
+      feeAmount: order.feeAmount,
+      paymentMethod: order.paymentMethod,
+      paymentTxnId: order.paymentTxnId,
+      status: order.status,
+      paymentStatus: order.paymentStatus,
+      customer: {
+        legacyId: customer.id,
+        fullName: customer.fullName,
+        mobile: customer.mobile,
+        email: session ? email : customer.email,
+      },
+      documents,
     });
 
     const docToken = createOrderDocToken(order.orderId);

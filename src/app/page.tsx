@@ -30,6 +30,9 @@ import {
   HOMEPAGE_SERVICE_CARDS,
 } from "@/lib/service-catalog";
 import { listServiceCatalog } from "@/lib/db";
+import { getActiveHeroBanner } from "@/lib/cms";
+
+export const dynamic = "force-dynamic";
 
 const FAQS = [
   {
@@ -92,7 +95,8 @@ function money(value: number): string {
   return `₹${value.toLocaleString("en-IN")}`;
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const heroBanner = await getActiveHeroBanner();
   const catalog = listServiceCatalog(false);
   const serviceCards = HOMEPAGE_SERVICE_CARDS.map((config) =>
     getServiceCardData(catalog, config)
@@ -108,12 +112,13 @@ export default function HomePage() {
         <section className="relative isolate overflow-hidden border-b border-[var(--jt-line)] bg-white">
           <div className="relative h-[235px] sm:absolute sm:inset-0 sm:h-auto">
             <Image
-              src="/images/Verified Documents Workspace.png"
-              alt="Verified documents arranged on a workspace"
+              src={heroBanner?.image_url || "/images/Verified Documents Workspace.png"}
+              alt={heroBanner?.alt_text || "Verified documents arranged on a workspace"}
               fill
               priority
               sizes="100vw"
-              className="object-cover object-[70%_center] sm:object-[15%_center]"
+              unoptimized={Boolean(heroBanner?.image_url)}
+              className="object-cover object-[70%_center] sm:object-[85%_center]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-white via-white/10 to-transparent sm:hidden" />
             <div className="absolute inset-0 hidden sm:block bg-[linear-gradient(90deg,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.94)_34%,rgba(255,255,255,0.64)_54%,rgba(255,255,255,0.05)_84%)]" />
@@ -121,23 +126,23 @@ export default function HomePage() {
           <div className="relative mx-auto flex min-h-0 w-full max-w-7xl items-center px-4 py-10 sm:min-h-[610px] sm:px-6 sm:py-16 lg:px-8 lg:py-20">
             <div className="jt-reveal min-w-0 w-full max-w-2xl">
               <p className="inline-flex rounded-full border border-emerald-200 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--jt-green-dark)] shadow-sm backdrop-blur-sm sm:text-sm sm:tracking-normal">
-                Official documentation services
+                {heroBanner?.eyebrow || "Official documentation services"}
               </p>
               <p className="mt-5 text-sm font-bold text-[var(--jt-green)]">Janta Telecom · Wadala, Mumbai</p>
               <h1 className="mt-4 max-w-xl text-4xl font-black leading-[0.98] tracking-[-0.035em] text-[var(--jt-ink)] sm:text-6xl">
-                Every document.
-                <br />
-                One trusted desk.
+                {(heroBanner?.title || "Every document.\nOne trusted desk.").split("\n").map((line, index) => (
+                  <span key={line + index} className="block">{line}</span>
+                ))}
               </h1>
               <p className="mt-5 max-w-xl text-base leading-7 text-[var(--jt-muted)] sm:text-lg">
-                Complete documentation and government service assistance for identity, welfare, licences, business registrations and civil documents.
+                {heroBanner?.subtitle || "Complete documentation and government service assistance for identity, welfare, licences, business registrations and civil documents."}
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href="#services"
                   className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--jt-green)] px-6 text-sm font-bold text-white transition-colors hover:bg-[var(--jt-green-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)] sm:w-auto"
                 >
-                  Explore services
+                  {heroBanner?.cta_label || "Explore services"}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <a

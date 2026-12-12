@@ -4,12 +4,12 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   AlertCircle,
+  CheckCircle2,
   Globe,
   ShieldCheck,
 } from "lucide-react";
-import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { JANTA_CONTACT } from "@/lib/constants";
 import { LANG_LABELS, UI_TRANSLATIONS, type AppLang } from "@/lib/i18n";
+import { JANTA_CONTACT } from "@/lib/constants";
 import type { DigitalServiceModule } from "@/lib/modules";
 import type { Branch, ServiceCatalogEntry, ServiceOrder } from "@/lib/types";
 
@@ -59,9 +59,10 @@ export function GenericServiceWizard({
     return init;
   });
 
-  // Submission & WhatsApp Redirect
+  const [fileValues, setFileValues] = useState<Record<string, File | null>>({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submittedOrderId, setSubmittedOrderId] = useState<string | null>(null);
 
   const selectedSub =
     subServices.find((s) => s.subServiceKey === selectedSubKey) || subServices[0];
@@ -94,6 +95,11 @@ export function GenericServiceWizard({
           return `Please fill in "${f.label}".`;
         }
       }
+      for (const upload of mod.uploadFields) {
+        if (upload.required && !fileValues[upload.key]) {
+          return `Please upload "${upload.label.replace(" *", "")}".`;
+        }
+      }
     }
     return null;
   }
@@ -108,6 +114,8 @@ export function GenericServiceWizard({
     setStep((s) => Math.min(s + 1, 2));
   }
 
+  // Kept for compatibility with support-link copy generation.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   function buildServiceWhatsAppUrl(orderId: string): string {
     const selectedBranch =
       branches.find((b) => b.id === branchId)?.name || branchId;
@@ -161,14 +169,18 @@ export function GenericServiceWizard({
       fd.append("applicantName", applicantName.trim());
       fd.append("mobile", mobile.replace(/\D/g, ""));
       fd.append("email", email.trim());
-      fd.append("paymentMethod", "WhatsApp Submission");
+      fd.append("paymentMethod", "Online Application");
       fd.append(
         "paymentTxnId",
-        `WA-SVC-${Math.floor(100000 + Math.random() * 900000)}`
+        `ONLINE-SVC-${Math.floor(100000 + Math.random() * 900000)}`
       );
 
       for (const f of mod.formFields) {
         fd.append(`field_${f.key}`, fieldValues[f.key] || "");
+      }
+      for (const upload of mod.uploadFields) {
+        const file = fileValues[upload.key];
+        if (file) fd.append(`file_${upload.key}`, file);
       }
 
       const res = await fetch("/api/service-orders", {
@@ -182,12 +194,30 @@ export function GenericServiceWizard({
       if (!res.ok || !data.order) {
         throw new Error(data.error || "Failed to submit application.");
       }
-      const waUrl = buildServiceWhatsAppUrl(data.order.orderId);
-      window.location.assign(waUrl);
+      setSubmittedOrderId(data.order.orderId);
+      setSubmitting(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Submission failed.");
       setSubmitting(false);
     }
+  }
+
+  if (submittedOrderId) {
+    return (
+      <div className="rounded-3xl border border-emerald-200 bg-white p-8 text-center shadow-sm sm:p-12">
+        <CheckCircle2 className="mx-auto h-14 w-14 text-[#0b6e3b]" aria-hidden="true" />
+        <h2 className="mt-5 text-2xl font-black text-slate-900">Application submitted</h2>
+        <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">
+          Your documents were uploaded securely and your application is now queued for review.
+        </p>
+        <div className="mx-auto mt-5 max-w-sm rounded-2xl bg-emerald-50 px-4 py-3 font-mono text-lg font-black text-[#084c27]">
+          {submittedOrderId}
+        </div>
+        <a href="/customer" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-[#0b6e3b] px-6 text-sm font-bold text-white hover:bg-[#08522a]">
+          Track application
+        </a>
+      </div>
+    );
   }
 
   return (
@@ -456,6 +486,28 @@ export function GenericServiceWizard({
                 );
               })}
             </div>
+
+            <div className="border-t border-emerald-100 pt-5">
+              <div className="mb-3">
+                <h3 className="text-sm font-extrabold text-[#084c27]">Upload required documents</h3>
+                <p className="mt-1 text-xs text-slate-500">PDF, JPG, PNG or WebP files up to 5MB each.</p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {mod.uploadFields.map((upload) => (
+                  <label key={upload.key} className="rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/40 p-4 text-xs font-bold text-slate-700">
+                    <span className="block">{upload.label}</span>
+                    <span className="mt-1 block font-normal text-slate-500">{upload.hint}</span>
+                    <input
+                      type="file"
+                      accept={upload.accept}
+                      onChange={(event) => setFileValues((prev) => ({ ...prev, [upload.key]: event.target.files?.[0] || null }))}
+                      className="mt-3 block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-[#0b6e3b] file:px-3 file:py-2 file:font-bold file:text-white"
+                    />
+                    {fileValues[upload.key] && <span className="mt-2 block truncate text-emerald-800">{fileValues[upload.key]?.name}</span>}
+                  </label>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 
@@ -467,9 +519,7 @@ export function GenericServiceWizard({
                 3. Review &amp; Submit Application
               </h2>
               <p className="text-sm text-slate-600 mt-1">
-                Review your details below and submit to redirect straight to WhatsApp
-                with your complete application details. You can share your document
-                photos right inside WhatsApp.
+                Review your details below and submit your application and documents securely online.
               </p>
             </div>
 
@@ -526,8 +576,7 @@ export function GenericServiceWizard({
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-900 flex items-center gap-2.5">
                   <ShieldCheck className="h-4 w-4 text-[#0b6e3b] shrink-0" />
                   <span>
-                    Submitting saves your Order ID for tracking and redirects you directly to{" "}
-                    <strong>Janta Telecom WhatsApp (+91 {JANTA_CONTACT.phones[0]})</strong> where you can attach your document images directly.
+                    Your files are stored with the application and the Order ID can be tracked from the customer portal.
                   </span>
                 </div>
               </div>
@@ -567,10 +616,9 @@ export function GenericServiceWizard({
               onClick={handleSubmitOrder}
               className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-gradient-to-r from-[#128749] to-[#08522a] px-6 sm:px-7 py-3 text-sm font-black text-white shadow-md hover:brightness-110 disabled:opacity-60 cursor-pointer"
             >
-              <WhatsAppIcon className="h-4 w-4" />
               {submitting
-                ? "Submitting & Opening WhatsApp..."
-                : "Submit Application on WhatsApp"}
+                ? "Submitting application..."
+                : "Submit application"}
             </button>
           )}
         </div>

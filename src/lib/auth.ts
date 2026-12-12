@@ -1,12 +1,24 @@
+import "server-only";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 
-const SECRET =
-  process.env.SESSION_SECRET || "janta-telecom-local-dev-secret-change-in-prod-2026";
+function getSecret(): string {
+  const configured = (
+    process.env.SESSION_SECRET ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_Secret_key
+  )?.trim();
+  if (configured) return configured;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET must be configured in production.");
+  }
+  return "janta-telecom-local-dev-secret-change-in-prod-2026";
+}
 
 export const ADMIN_CREDENTIALS = {
   email: process.env.ADMIN_EMAIL || "admin@jantatelecom.in",
-  password: process.env.ADMIN_PASSWORD || "JantaAdmin@2026",
+  password: process.env.ADMIN_PASSWORD || "Janta@Admin#2026",
 };
 
 const CUSTOMER_COOKIE = "jt_customer_session";
@@ -47,7 +59,7 @@ export function verifyPassword(password: string, storedHash: string): boolean {
 function signToken(payload: object): string {
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
   const sig = crypto
-    .createHmac("sha256", SECRET)
+    .createHmac("sha256", getSecret())
     .update(encoded)
     .digest("base64url");
   return `${encoded}.${sig}`;
@@ -60,7 +72,7 @@ function verifyToken<T extends { exp: number }>(token: string | undefined): T | 
   const encoded = token.slice(0, dotIdx);
   const sig = token.slice(dotIdx + 1);
   const expectedSig = crypto
-    .createHmac("sha256", SECRET)
+    .createHmac("sha256", getSecret())
     .update(encoded)
     .digest("base64url");
   const sigBuf = Buffer.from(sig);

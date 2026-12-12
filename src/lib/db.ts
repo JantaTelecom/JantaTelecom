@@ -612,6 +612,33 @@ export function getCustomerById(id: number): CustomerUser | null {
   };
 }
 
+export function listCustomers(query = ""): CustomerUser[] {
+  const db = getDb();
+  const trimmed = query.trim().toLowerCase();
+  const rows = trimmed
+    ? (db
+        .prepare(
+          `SELECT id, full_name, mobile, email, created_at
+           FROM customers
+           WHERE lower(full_name) LIKE ? OR mobile LIKE ? OR lower(email) LIKE ?
+           ORDER BY created_at DESC`
+        )
+        .all(`%${trimmed}%`, `%${trimmed}%`, `%${trimmed}%`) as Record<string, unknown>[])
+    : (db
+        .prepare(
+          "SELECT id, full_name, mobile, email, created_at FROM customers ORDER BY created_at DESC"
+        )
+        .all() as Record<string, unknown>[]);
+
+  return rows.map((row) => ({
+    id: Number(row.id),
+    fullName: String(row.full_name),
+    mobile: String(row.mobile),
+    email: String(row.email),
+    createdAt: String(row.created_at),
+  }));
+}
+
 export function createOrGetCustomer(params: {
   fullName: string;
   mobile: string;
@@ -1020,7 +1047,7 @@ function seedPlatformModules(db: DatabaseSync): void {
   if (staffCount === 0) {
     const now = new Date().toISOString();
     const staffPass = hashPassword("Staff@2026");
-    const ownerPass = hashPassword("JantaAdmin@2026");
+    const ownerPass = hashPassword("Janta@Admin#2026");
     const insStaff = db.prepare(
       `INSERT INTO staff_users (name, email, password_hash, role, branch_id, is_active, created_at)
        VALUES (?, ?, ?, ?, ?, 1, ?)`

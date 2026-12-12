@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
+import { isOwner } from "@/lib/admin-access";
 import {
   createServiceCatalogEntry,
   listServiceCatalog,
@@ -18,6 +19,9 @@ export async function PATCH(req: Request) {
   const admin = await getAdminSession();
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isOwner(admin)) {
+    return NextResponse.json({ error: "Owner access required." }, { status: 403 });
   }
   const body = (await req.json()) as {
     id?: number;
@@ -42,6 +46,9 @@ export async function POST(req: Request) {
   const admin = await getAdminSession();
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isOwner(admin)) {
+    return NextResponse.json({ error: "Owner access required." }, { status: 403 });
   }
   const body = (await req.json()) as {
     moduleSlug?: string;

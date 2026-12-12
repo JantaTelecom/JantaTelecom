@@ -10,6 +10,7 @@ import {
   findCustomerByMobileOrEmail,
   getCustomerById,
 } from "@/lib/db";
+import { mirrorCustomer } from "@/lib/supabase/mirror";
 
 export async function GET() {
   const session = await getCustomerSession();
@@ -96,6 +97,12 @@ export async function POST(req: Request) {
       }
 
       const customer = createOrGetCustomer({ fullName, mobile, email, password });
+      await mirrorCustomer({
+        legacyId: customer.id,
+        fullName: customer.fullName,
+        mobile: customer.mobile,
+        email: customer.email,
+      });
       await setCustomerSession({
         customerId: customer.id,
         mobile: customer.mobile,

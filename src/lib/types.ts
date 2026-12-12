@@ -157,6 +157,10 @@ export interface ServiceOrderAttachment {
   label: string;
   path: string;
   originalName: string;
+  fileId?: string;
+  remoteUrl?: string;
+  mimeType?: string;
+  sizeBytes?: number;
 }
 
 export interface ServiceOrder {

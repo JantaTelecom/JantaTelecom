@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   AlertCircle,
+  CheckCircle2,
   RefreshCw,
   ShieldCheck,
 } from "lucide-react";
@@ -12,7 +13,6 @@ import {
   JANTA_CONTACT,
   PAN_SERVICES,
 } from "@/lib/constants";
-import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import type {
   ApplicantCategory,
   CorrectionField,
@@ -87,9 +87,13 @@ export function PanApplicationWizard() {
   const [stateName, setStateName] = useState("Maharashtra");
   const [pincode, setPincode] = useState("");
 
-  // Submission & WhatsApp Redirect
+  const [aadhaarFile, setAadhaarFile] = useState<File | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [signatureFile, setSignatureFile] = useState<File | null>(null);
+  const [existingPanFile, setExistingPanFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submittedOrderId, setSubmittedOrderId] = useState<string | null>(null);
 
   const serviceConfig = PAN_SERVICES[serviceType];
 
@@ -130,6 +134,12 @@ export function PanApplicationWizard() {
       if (pincode.replace(/\D/g, "").length !== 6) {
         return "Please enter a valid 6-digit PIN code.";
       }
+      if (!aadhaarFile) return "Please upload the Aadhaar document.";
+      if (!photoFile) return "Please upload a passport-size photograph.";
+      if (!signatureFile) return "Please upload your signature.";
+      if (serviceConfig.requiresExistingPan && !existingPanFile) {
+        return "Please upload the existing PAN document.";
+      }
     }
 
     return null;
@@ -148,6 +158,8 @@ export function PanApplicationWizard() {
     setStep((s) => Math.min(s + 1, 2));
   }
 
+  // Kept for compatibility with support-link copy generation.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   function buildPanWhatsAppUrl(orderId: string): string {
     const cleanMobile = mobile.replace(/\D/g, "");
     const cleanAadhaar = aadhaarNumber.replace(/\D/g, "");
@@ -242,8 +254,13 @@ export function PanApplicationWizard() {
         fd.append("correctionReason", correctionReason.trim());
       }
 
-      const txnId = `WA-PAN-${Math.floor(100000 + Math.random() * 900000)}`;
-      fd.append("paymentMethod", "WhatsApp Submission");
+      if (aadhaarFile) fd.append("aadhaarDoc", aadhaarFile);
+      if (photoFile) fd.append("photoDoc", photoFile);
+      if (signatureFile) fd.append("signatureDoc", signatureFile);
+      if (existingPanFile) fd.append("existingPanDoc", existingPanFile);
+
+      const txnId = `ONLINE-PAN-${Math.floor(100000 + Math.random() * 900000)}`;
+      fd.append("paymentMethod", "Online Application");
       fd.append("paymentTxnId", txnId);
 
       const res = await fetch("/api/orders", {
@@ -258,14 +275,32 @@ export function PanApplicationWizard() {
         throw new Error(data.error || "Failed to submit PAN application.");
       }
 
-      const waUrl = buildPanWhatsAppUrl(data.order.orderId);
-      window.location.assign(waUrl);
+      setSubmittedOrderId(data.order.orderId);
+      setSubmitting(false);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong during submission."
       );
       setSubmitting(false);
     }
+  }
+
+  if (submittedOrderId) {
+    return (
+      <div className="rounded-3xl border border-emerald-200 bg-white p-8 text-center shadow-sm sm:p-12">
+        <CheckCircle2 className="mx-auto h-14 w-14 text-[#0e713c]" aria-hidden="true" />
+        <h2 className="mt-5 text-2xl font-black text-slate-900">PAN application submitted</h2>
+        <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">
+          Your PAN details and documents were uploaded securely. Keep this Order ID for tracking.
+        </p>
+        <div className="mx-auto mt-5 max-w-sm rounded-2xl bg-emerald-50 px-4 py-3 font-mono text-lg font-black text-[#084c27]">
+          {submittedOrderId}
+        </div>
+        <a href="/customer" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-[#0e713c] px-6 text-sm font-bold text-white hover:bg-[#08522a]">
+          Track application
+        </a>
+      </div>
+    );
   }
 
   return (
@@ -685,10 +720,36 @@ export function PanApplicationWizard() {
                 />
               </div>
             </div>
+
+            <div className="border-t border-emerald-100 pt-5">
+              <div className="mb-3">
+                <h3 className="text-sm font-extrabold text-[#084c27]">Upload PAN documents</h3>
+                <p className="mt-1 text-xs text-slate-500">PDF, JPG, PNG or WebP files up to 5MB each.</p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[
+                  { label: "Aadhaar Card *", file: aadhaarFile, setFile: setAadhaarFile, accept: "image/*,application/pdf" },
+                  { label: "Passport Photo *", file: photoFile, setFile: setPhotoFile, accept: "image/*" },
+                  { label: "Signature *", file: signatureFile, setFile: setSignatureFile, accept: "image/*" },
+                  ...(serviceConfig.requiresExistingPan ? [{ label: "Existing PAN Card *", file: existingPanFile, setFile: setExistingPanFile, accept: "image/*,application/pdf" }] : []),
+                ].map((upload) => (
+                  <label key={upload.label} className="rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/40 p-4 text-xs font-bold text-slate-700">
+                    <span className="block">{upload.label}</span>
+                    <input
+                      type="file"
+                      accept={upload.accept}
+                      onChange={(event) => upload.setFile(event.target.files?.[0] || null)}
+                      className="mt-3 block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-[#0e713c] file:px-3 file:py-2 file:font-bold file:text-white"
+                    />
+                    {upload.file && <span className="mt-2 block truncate text-emerald-800">{upload.file.name}</span>}
+                  </label>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 
-        {/* STEP 3: Review & Submit on WhatsApp */}
+        {/* STEP 3: Review & Submit */}
         {step === 2 && (
           <div className="space-y-6">
             <div>
@@ -696,9 +757,7 @@ export function PanApplicationWizard() {
                 3. Review &amp; Submit Application
               </h2>
               <p className="text-sm text-slate-600 mt-1">
-                Review your details below and submit to open WhatsApp directly with
-                your complete application summary. You can share your Aadhaar, Photo
-                &amp; Signature images right inside WhatsApp.
+                Review your details below and submit your application and documents securely online.
               </p>
             </div>
 
@@ -767,8 +826,7 @@ export function PanApplicationWizard() {
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-900 flex items-center gap-2.5">
                   <ShieldCheck className="h-4 w-4 text-[#0e713c] shrink-0" />
                   <span>
-                    Submitting saves your Order ID for tracking and redirects you directly to{" "}
-                    <strong>Janta Telecom WhatsApp (+91 {JANTA_CONTACT.phones[0]})</strong> where you can attach your document images directly.
+                    Your files are stored with the application and the Order ID can be tracked from the customer portal.
                   </span>
                 </div>
               </div>
@@ -808,10 +866,9 @@ export function PanApplicationWizard() {
               onClick={handlePayAndSubmit}
               className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-gradient-to-r from-[#0e713c] to-[#08522a] px-6 sm:px-7 py-3 text-sm font-black text-white shadow-md hover:brightness-110 disabled:opacity-60 transition cursor-pointer"
             >
-              <WhatsAppIcon className="h-4 w-4" />
               {submitting
-                ? "Submitting & Opening WhatsApp..."
-                : "Submit Application on WhatsApp"}
+                ? "Submitting application..."
+                : "Submit application"}
             </button>
           )}
         </div>
