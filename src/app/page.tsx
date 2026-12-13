@@ -1,36 +1,25 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
   ClipboardCheck,
-  CreditCard,
   FileCheck2,
-  FileSignature,
   FileText,
-  Headphones,
-  HeartHandshake,
-  MapPinHouse,
   Phone,
   Search,
-  ShieldCheck,
   Users,
-  type LucideIcon,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { HeroCarousel } from "@/components/HeroCarousel";
 import { ServiceCard } from "@/components/ServiceCard";
 import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
-import {
-  getNikahPackages,
-  getServiceCardData,
-  HOMEPAGE_SERVICE_CARDS,
-} from "@/lib/service-catalog";
-import { listServiceCatalog } from "@/lib/db";
-import { getActiveHeroBanner } from "@/lib/cms";
+import { getNikahPackages, getServiceCardData } from "@/lib/service-catalog";
+import { getActiveHeroBanners, getFeaturedReviews } from "@/lib/cms";
+import { getPublicCmsCatalog, getPublicCmsServices, getServiceCardConfig } from "@/lib/cms-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -53,54 +42,24 @@ const FAQS = [
   },
 ];
 
-const HOT_SERVICES: {
-  title: string;
-  description: string;
-  href: string;
-  icon: LucideIcon;
-}[] = [
-  {
-    title: "Marriage Certificate",
-    description: "Registration support, document checks and appointment guidance.",
-    href: "/apply/marriage-certificate",
-    icon: HeartHandshake,
-  },
-  {
-    title: "Nikah Nama",
-    description: "Typed English, Hindi and Urdu certificates with QR verification.",
-    href: "/apply/nikah-nama",
-    icon: FileSignature,
-  },
-  {
-    title: "Gazette",
-    description: "Name, surname, religion and date-of-birth publication support.",
-    href: "/apply/gazette",
-    icon: FileText,
-  },
-  {
-    title: "Aadhaar Address Change",
-    description: "Guidance for address updates and supporting document submission.",
-    href: "/apply/aadhaar",
-    icon: MapPinHouse,
-  },
-  {
-    title: "PAN Card",
-    description: "Apply online for a new PAN, correction, reprint or minor PAN.",
-    href: "/apply/pan",
-    icon: CreditCard,
-  },
-];
-
 function money(value: number): string {
-  return `₹${value.toLocaleString("en-IN")}`;
+  return `â‚¹${value.toLocaleString("en-IN")}`;
 }
 
 export default async function HomePage() {
-  const heroBanner = await getActiveHeroBanner();
-  const catalog = listServiceCatalog(false);
-  const serviceCards = HOMEPAGE_SERVICE_CARDS.map((config) =>
-    getServiceCardData(catalog, config)
-  );
+  const [heroBanners, reviews, services, catalog] = await Promise.all([
+    getActiveHeroBanners(),
+    getFeaturedReviews(),
+    getPublicCmsServices(true),
+    getPublicCmsCatalog(),
+  ]);
+  const featuredServiceCards = services
+    .filter((service) => service.isFeatured)
+    .sort((a, b) => a.displayOrder - b.displayOrder)
+    .map((service) => getServiceCardData(catalog, getServiceCardConfig(service)));
+  const directoryServiceCards = services
+    .filter((service) => service.showInDirectory)
+    .map((service) => getServiceCardData(catalog, getServiceCardConfig(service)));
   const marriageTiers = catalog.filter((item) => item.moduleSlug === "marriage-certificate");
   const nikahPackages = getNikahPackages(catalog);
 
@@ -109,77 +68,7 @@ export default async function HomePage() {
       <Navbar />
 
       <main>
-        <section className="relative isolate overflow-hidden border-b border-[var(--jt-line)] bg-white">
-          <div className="relative h-[235px] sm:absolute sm:inset-0 sm:h-auto">
-            <Image
-              src={heroBanner?.image_url || "/images/Verified Documents Workspace.png"}
-              alt={heroBanner?.alt_text || "Verified documents arranged on a workspace"}
-              fill
-              priority
-              sizes="100vw"
-              unoptimized={Boolean(heroBanner?.image_url)}
-              className="object-cover object-[70%_center] sm:object-[85%_center]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/10 to-transparent sm:hidden" />
-            <div className="absolute inset-0 hidden sm:block bg-[linear-gradient(90deg,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.94)_34%,rgba(255,255,255,0.64)_54%,rgba(255,255,255,0.05)_84%)]" />
-          </div>
-          <div className="relative mx-auto flex min-h-0 w-full max-w-7xl items-center px-4 py-10 sm:min-h-[610px] sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-            <div className="jt-reveal min-w-0 w-full max-w-2xl">
-              <p className="inline-flex rounded-full border border-emerald-200 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--jt-green-dark)] shadow-sm backdrop-blur-sm sm:text-sm sm:tracking-normal">
-                {heroBanner?.eyebrow || "Official documentation services"}
-              </p>
-              <p className="mt-5 text-sm font-bold text-[var(--jt-green)]">Janta Telecom · Wadala, Mumbai</p>
-              <h1 className="mt-4 max-w-xl text-4xl font-black leading-[0.98] tracking-[-0.035em] text-[var(--jt-ink)] sm:text-6xl">
-                {(heroBanner?.title || "Every document.\nOne trusted desk.").split("\n").map((line, index) => (
-                  <span key={line + index} className="block">{line}</span>
-                ))}
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-7 text-[var(--jt-muted)] sm:text-lg">
-                {heroBanner?.subtitle || "Complete documentation and government service assistance for identity, welfare, licences, business registrations and civil documents."}
-              </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link
-                  href="#services"
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--jt-green)] px-6 text-sm font-bold text-white transition-colors hover:bg-[var(--jt-green-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)] sm:w-auto"
-                >
-                  {heroBanner?.cta_label || "Explore services"}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <a
-                  href={`https://wa.me/${JANTA_CONTACT.primaryWhatsapp}?text=${encodeURIComponent(
-                    "Hello Janta Telecom, I need help with a documentation service."
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-emerald-200 bg-white/85 px-5 text-sm font-bold text-[var(--jt-green-dark)] shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--jt-green)] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)] sm:w-auto"
-                >
-                  <WhatsAppIcon className="h-4 w-4" />
-                  WhatsApp us
-                </a>
-                <a
-                  href={`tel:${JANTA_CONTACT.phones[0]}`}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-emerald-200 bg-white/75 px-5 text-sm font-bold text-[var(--jt-green-dark)] shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--jt-green)] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)] sm:w-auto"
-                >
-                  <Phone className="h-4 w-4" aria-hidden="true" />
-                  Call now
-                </a>
-              </div>
-              <div className="mt-9 grid max-w-xl grid-cols-1 gap-3 border-t border-[var(--jt-line-soft)] pt-5 sm:grid-cols-3">
-                {[
-                  { icon: ShieldCheck, label: "Guided applications" },
-                  { icon: FileCheck2, label: "Clear document lists" },
-                  { icon: Headphones, label: "Local support" },
-                ].map(({ icon: Icon, label }) => (
-                  <div key={label} className="flex items-center gap-2 text-sm font-semibold text-[var(--jt-muted)]">
-                    <Icon className="h-4 w-4 text-[var(--jt-green)]" aria-hidden="true" />
-                    {label}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-          </div>
-        </section>
+        <HeroCarousel banners={heroBanners} />
 
         <section id="hot-services" className="border-b border-[var(--jt-line)] bg-[var(--jt-surface)]">
           <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
@@ -202,24 +91,8 @@ export default async function HomePage() {
             </div>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              {HOT_SERVICES.map(({ title, description, href, icon: Icon }) => (
-                <article
-                  key={title}
-                  className="group flex min-h-[252px] flex-col rounded-[1.35rem] border border-[var(--jt-line)] bg-white p-5 shadow-[0_16px_45px_rgba(18,66,43,0.07)] transition duration-300 hover:-translate-y-1 hover:border-[var(--jt-green)] hover:shadow-[0_22px_55px_rgba(18,66,43,0.14)]"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--jt-mint)] text-[var(--jt-green)] transition duration-300 group-hover:bg-[var(--jt-green)] group-hover:text-white">
-                    <Icon className="h-6 w-6" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-5 text-lg font-black leading-tight text-[var(--jt-ink)]">{title}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-6 text-[var(--jt-muted)]">{description}</p>
-                  <Link
-                    href={href}
-                    className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--jt-green)] px-4 text-sm font-bold text-white transition hover:bg-[var(--jt-green-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jt-green)]"
-                  >
-                    Apply Now
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </article>
+              {featuredServiceCards.map((service) => (
+                <ServiceCard key={service.slug} service={service} />
               ))}
             </div>
           </div>
@@ -246,7 +119,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {serviceCards.map((service) => (
+            {directoryServiceCards.map((service) => (
               <ServiceCard key={service.serviceKey} service={service} />
             ))}
           </div>
@@ -394,7 +267,7 @@ export default async function HomePage() {
                 Read all testimonials <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-            <div className="mt-8"><TestimonialsCarousel /></div>
+            <div className="mt-8"><TestimonialsCarousel reviews={reviews} /></div>
           </div>
         </section>
       </main>
@@ -403,3 +276,5 @@ export default async function HomePage() {
     </div>
   );
 }
+
+

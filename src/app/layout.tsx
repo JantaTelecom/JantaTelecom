@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PublicCmsRealtimeSync } from "@/components/PublicCmsRealtimeSync";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +15,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="antialiased">
-      <body className="min-h-screen flex flex-col bg-[#f6fbf8] text-[#0f2419]">
+      <body suppressHydrationWarning className="min-h-screen flex flex-col bg-[#f6fbf8] text-[#0f2419]">
+        <PublicCmsRealtimeSync />
         {children}
       </body>
     </html>

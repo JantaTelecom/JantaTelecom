@@ -5,8 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
-import { listServiceCatalog } from "@/lib/db";
-import { getDigitalModuleBySlug } from "@/lib/modules";
+import { getPublicCmsCatalog, getPublicCmsService } from "@/lib/cms-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -16,12 +15,12 @@ export default async function ServiceModuleDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const mod = getDigitalModuleBySlug(slug);
+  const mod = await getPublicCmsService(slug);
   if (!mod) {
     notFound();
   }
 
-  const catalog = listServiceCatalog(false).filter((c) => c.moduleSlug === mod.slug);
+  const catalog = (await getPublicCmsCatalog()).filter((c) => c.moduleSlug === mod.slug);
   const isPan = mod.slug === "pan-card";
 
   return (

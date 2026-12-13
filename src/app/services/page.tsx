@@ -5,30 +5,17 @@ import { Navbar } from "@/components/Navbar";
 import { ServiceCard } from "@/components/ServiceCard";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
-import { DIGITAL_MODULES } from "@/lib/modules";
-import {
-  getServiceCardData,
-  HOMEPAGE_SERVICE_CARDS,
-  type ServiceCardConfig,
-} from "@/lib/service-catalog";
-import { listServiceCatalog } from "@/lib/db";
+import { getServiceCardData } from "@/lib/service-catalog";
+import { getPublicCmsCatalog, getPublicCmsServices, getServiceCardConfig } from "@/lib/cms-catalog";
 
 export const dynamic = "force-dynamic";
 
-export default function ServicesPage() {
-  const catalog = listServiceCatalog(false);
-  const configuredSlugs = new Set(HOMEPAGE_SERVICE_CARDS.map((service) => service.slug));
-  const directoryConfigs: ServiceCardConfig[] = [
-    ...HOMEPAGE_SERVICE_CARDS,
-    ...DIGITAL_MODULES.filter((module) => !configuredSlugs.has(module.slug)).map((module) => ({
-      slug: module.slug,
-      serviceKey: module.defaultSubServices[0]?.key || `${module.slug.toUpperCase()}_SERVICE`,
-      title: module.title,
-      description: module.tagline,
-      category: module.category,
-      icon: "document",
-    })),
-  ];
+export default async function ServicesPage() {
+  const [services, catalog] = await Promise.all([
+    getPublicCmsServices(),
+    getPublicCmsCatalog(),
+  ]);
+  const directoryCards = services.map((service) => getServiceCardData(catalog, getServiceCardConfig(service)));
 
   return (
     <div className="min-h-screen bg-[var(--jt-surface)] text-[var(--jt-ink)]">
@@ -72,11 +59,11 @@ export default function ServicesPage() {
               <p className="text-sm font-bold text-[var(--jt-green)]">All service modules</p>
               <h2 className="mt-2 text-3xl font-black tracking-[-0.025em] text-[var(--jt-ink)]">Choose what you need help with</h2>
             </div>
-            <span className="text-sm font-semibold text-[var(--jt-muted)]">{directoryConfigs.length} service areas</span>
+            <span className="text-sm font-semibold text-[var(--jt-muted)]">{directoryCards.length} service areas</span>
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {directoryConfigs.map((config) => (
-              <ServiceCard key={config.slug} service={getServiceCardData(catalog, config)} />
+            {directoryCards.map((service) => (
+              <ServiceCard key={service.slug} service={service} />
             ))}
           </div>
         </section>
@@ -96,3 +83,5 @@ export default function ServicesPage() {
     </div>
   );
 }
+
+

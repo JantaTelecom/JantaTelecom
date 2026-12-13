@@ -1,7 +1,7 @@
 import "server-only";
 
 export const CMS_CONNECTION_WARNING =
-  "Supabase CMS is unavailable. Verify the Supabase keys belong to the same project and apply migration 001_janta_admin.sql, including its table grants, then restart the server.";
+  "Supabase CMS is unavailable. Verify the Supabase keys belong to the same project, apply migrations 001_janta_admin.sql through 005_page_content_and_leads.sql, then restart the server.";
 
 export const CMS_MUTATION_ERROR =
   "Supabase CMS is unavailable. Check the Supabase URL and private service key before saving changes.";

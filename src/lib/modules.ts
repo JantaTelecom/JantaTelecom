@@ -29,6 +29,9 @@ export interface DigitalServiceModule {
     price: number;
     timeline: string;
     description: string;
+    id?: string;
+    isActive?: boolean;
+    displayOrder?: number;
   }[];
   requiredDocs: string[];
   formFields: ModuleFieldSpec[];

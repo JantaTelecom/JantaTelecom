@@ -1,10 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Star } from "lucide-react";
-import { CLIENT_TESTIMONIALS } from "@/lib/testimonials";
+import type { ClientTestimonial } from "@/lib/testimonials";
 
-export function TestimonialsCarousel() {
+export function TestimonialsCarousel({ reviews }: { reviews?: ClientTestimonial[] }) {
+  const testimonials = reviews ?? [];
   const trackRef = useRef<HTMLDivElement | null>(null);
   const pausedRef = useRef(false);
   const resumeTimerRef = useRef<number | null>(null);
@@ -37,7 +39,7 @@ export function TestimonialsCarousel() {
       const nextLeft = el.scrollLeft + step;
       el.scrollTo({ left: nextLeft, behavior: "smooth" });
       const nextIdx = Math.min(
-        CLIENT_TESTIMONIALS.length - 1,
+        testimonials.length - 1,
         Math.round(nextLeft / Math.max(1, step))
       );
       setActiveIndex(nextIdx);
@@ -49,7 +51,7 @@ export function TestimonialsCarousel() {
         window.clearTimeout(resumeTimerRef.current);
       }
     };
-  }, []);
+  }, [testimonials.length]);
 
   const handleTouchPause = () => {
     pausedRef.current = true;
@@ -73,7 +75,7 @@ export function TestimonialsCarousel() {
     const firstCard = el.children[0] as HTMLElement;
     const step = firstCard.offsetWidth + 16;
     const idx = Math.min(
-      CLIENT_TESTIMONIALS.length - 1,
+      testimonials.length - 1,
       Math.max(0, Math.round(el.scrollLeft / Math.max(1, step)))
     );
     setActiveIndex(idx);
@@ -89,12 +91,17 @@ export function TestimonialsCarousel() {
       onTouchStart={handleTouchPause}
       onTouchEnd={handleTouchResume}
     >
+      {testimonials.length === 0 && (
+        <p className="rounded-2xl border border-emerald-100 bg-white px-5 py-8 text-center text-sm font-semibold text-slate-500">
+          No featured customer reviews are available yet.
+        </p>
+      )}
       <div
         ref={trackRef}
         onScroll={handleScrollSync}
         className="relative flex flex-nowrap gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
       >
-        {CLIENT_TESTIMONIALS.map((t) => (
+        {testimonials.map((t) => (
           <article
             key={t.name}
             className="w-[84%] sm:w-[48%] lg:w-[32%] shrink-0 snap-start rounded-2xl border border-emerald-100 bg-white p-5 shadow-xs flex flex-col justify-between space-y-3"
@@ -102,8 +109,8 @@ export function TestimonialsCarousel() {
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-black text-[#084c27] border border-emerald-200">
-                    {t.initials}
+                  <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-xs font-black text-[#084c27] border border-emerald-200">
+                    {t.imageUrl ? <Image src={t.imageUrl} alt="" fill sizes="44px" unoptimized className="object-cover" /> : t.initials}
                   </div>
                   <div className="min-w-0">
                     <div className="font-extrabold text-sm text-slate-900 truncate">
@@ -116,7 +123,7 @@ export function TestimonialsCarousel() {
                 </div>
                 <div className="flex text-amber-400 shrink-0">
                   {[1, 2, 3, 4, 5].map((s) => (
-                    <Star key={s} className="h-3.5 w-3.5 fill-current" />
+                    <Star key={s} className={"h-3.5 w-3.5 " + (s <= (t.rating || 5) ? "fill-current" : "text-amber-100")} />
                   ))}
                 </div>
               </div>
@@ -144,8 +151,8 @@ export function TestimonialsCarousel() {
       </div>
 
       {/* Dot indicators (no arrows) */}
-      <div className="flex items-center justify-center gap-1.5">
-        {CLIENT_TESTIMONIALS.map((t, idx) => (
+      {testimonials.length > 1 && <div className="flex items-center justify-center gap-1.5">
+        {testimonials.map((t, idx) => (
           <button
             key={t.name}
             type="button"
@@ -158,7 +165,7 @@ export function TestimonialsCarousel() {
             }`}
           />
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

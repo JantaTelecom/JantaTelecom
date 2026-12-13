@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { listBranches, listServiceCatalog } from "@/lib/db";
+import { listBranches } from "@/lib/db";
+import { getPublicCmsCatalog } from "@/lib/cms-catalog";
 
 export async function GET() {
   return NextResponse.json({
-    catalog: listServiceCatalog(false),
+    catalog: await getPublicCmsCatalog(),
     branches: listBranches(),
   });
 }

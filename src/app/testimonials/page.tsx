@@ -14,8 +14,12 @@ import { Footer } from "@/components/Footer";
 import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
+import { getFeaturedReviews } from "@/lib/cms";
 
-export default function TestimonialsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function TestimonialsPage() {
+  const reviews = await getFeaturedReviews();
   return (
     <div className="min-h-screen flex flex-col bg-[#f5faf6] text-[#10291c]">
       <Navbar />
@@ -201,7 +205,7 @@ export default function TestimonialsPage() {
             <div className="h-px flex-1 bg-emerald-200" />
           </div>
 
-          <TestimonialsCarousel />
+          <TestimonialsCarousel reviews={reviews} />
         </section>
 
         {/* Bottom CTA */}

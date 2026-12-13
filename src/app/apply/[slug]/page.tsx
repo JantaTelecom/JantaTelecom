@@ -7,8 +7,8 @@ import { Footer } from "@/components/Footer";
 import { GenericServiceWizard } from "@/components/GenericServiceWizard";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
-import { listBranches, listServiceCatalog } from "@/lib/db";
-import { getDigitalModuleBySlug } from "@/lib/modules";
+import { listBranches } from "@/lib/db";
+import { getPublicCmsCatalog, getPublicCmsService } from "@/lib/cms-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -22,12 +22,12 @@ export default async function ApplyModulePage({
     redirect("/apply/pan");
   }
 
-  const mod = getDigitalModuleBySlug(slug);
+  const mod = await getPublicCmsService(slug);
   if (!mod) {
     notFound();
   }
 
-  const allCatalog = listServiceCatalog(false);
+  const allCatalog = await getPublicCmsCatalog();
   const subServices = allCatalog.filter((c) => c.moduleSlug === mod.slug);
   const branches = listBranches();
 
