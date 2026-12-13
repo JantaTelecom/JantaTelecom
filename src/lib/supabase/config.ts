@@ -12,7 +12,7 @@ export interface SupabaseConfig {
 
 function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const signal = init?.signal || AbortSignal.timeout(7000);
-  return fetch(input, { ...init, signal });
+  return fetch(input, { ...init, cache: "no-store", signal });
 }
 
 function readConfig(): SupabaseConfig | null {

@@ -18,7 +18,7 @@ import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { JANTA_CONTACT } from "@/lib/constants";
 import { getNikahPackages, getServiceCardData } from "@/lib/service-catalog";
-import { getActiveHeroBanners, getFeaturedReviews } from "@/lib/cms";
+import { getActiveHeroBanners, getPublicReviews } from "@/lib/cms";
 import { getPublicCmsCatalog, getPublicCmsServices, getServiceCardConfig } from "@/lib/cms-catalog";
 
 export const dynamic = "force-dynamic";
@@ -43,13 +43,13 @@ const FAQS = [
 ];
 
 function money(value: number): string {
-  return `â‚¹${value.toLocaleString("en-IN")}`;
+  return `\u20B9${value.toLocaleString("en-IN")}`;
 }
 
 export default async function HomePage() {
   const [heroBanners, reviews, services, catalog] = await Promise.all([
     getActiveHeroBanners(),
-    getFeaturedReviews(),
+    getPublicReviews(),
     getPublicCmsServices(true),
     getPublicCmsCatalog(),
   ]);
@@ -144,7 +144,7 @@ export default async function HomePage() {
                 {marriageTiers.slice(0, 3).map((tier) => (
                   <div key={tier.subServiceKey} className="rounded-xl border border-white/15 bg-white/10 p-3">
                     <p className="text-xs font-semibold text-emerald-100">{tier.subServiceName.replace("Marriage Certificate (", "").replace(")", "")}</p>
-                    <p className="mt-1 text-xl font-black">{money(tier.price)}</p>
+                    <p className="mt-1 text-xl font-black leading-none tabular-nums">{money(tier.price)}</p>
                   </div>
                 ))}
               </div>
@@ -170,7 +170,7 @@ export default async function HomePage() {
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--jt-mint)] text-xs font-black text-[var(--jt-green-dark)]">{index + 1}</span>
                       <span className="text-sm font-bold text-[var(--jt-ink)]">{pkg.subServiceName}</span>
                     </div>
-                    <span className="shrink-0 text-lg font-black text-[var(--jt-green-dark)]">{money(pkg.price)}</span>
+                    <span className="shrink-0 text-lg font-black leading-none tabular-nums text-[var(--jt-green-dark)]">{money(pkg.price)}</span>
                   </div>
                 ))}
               </div>
@@ -276,5 +276,3 @@ export default async function HomePage() {
     </div>
   );
 }
-
-

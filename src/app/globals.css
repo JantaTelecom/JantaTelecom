@@ -13,6 +13,19 @@
   --jt-line-soft: #e5f0e8;
   --jt-muted: #5a6d62;
   --jt-surface: #f6fbf8;
+  --admin-bg: #f5f6f8;
+  --admin-surface: #ffffff;
+  --admin-line: #e4e7ec;
+  --admin-line-strong: #d0d5dd;
+  --admin-ink: #182230;
+  --admin-muted: #667085;
+  --admin-accent: #0b7a45;
+  --admin-accent-dark: #07532f;
+  --admin-accent-soft: #edf7f1;
+  --admin-danger: #b42318;
+  --admin-danger-soft: #fef3f2;
+  --admin-warning: #b54708;
+  --admin-warning-soft: #fffaeb;
 }
 
 @theme inline {
@@ -78,6 +91,20 @@ body {
 
 .jt-reveal {
   animation: jt-reveal 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-focus-row {
+  animation: admin-focus-row 2.4s ease-out both;
+}
+
+@keyframes admin-focus-row {
+  0%,
+  60% {
+    background-color: var(--admin-warning-soft);
+  }
+  100% {
+    background-color: transparent;
+  }
 }
 
 @keyframes jt-reveal {

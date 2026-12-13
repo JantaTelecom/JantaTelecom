@@ -57,14 +57,14 @@ function initialsFor(name: string): string {
     .join("");
 }
 
-export async function getFeaturedReviews(): Promise<ClientTestimonial[]> {
+export async function getPublicReviews(): Promise<ClientTestimonial[]> {
   if (!isSupabaseConfigured()) return [];
   try {
     const result = await createSupabaseAdminClient()
       .from("reviews")
       .select("id, reviewer_name, reviewer_area, service_label, initials, review_text, rating, image_url")
       .eq("is_active", true)
-      .eq("is_featured", true)
+      .order("is_featured", { ascending: false })
       .order("display_order", { ascending: true })
       .order("created_at", { ascending: false });
     if (result.error) throw result.error;

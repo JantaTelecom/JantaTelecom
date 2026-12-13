@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Pencil, Search, Trash2, X } from "lucide-react";
+import { Inbox, LoaderCircle, Pencil, Save, Trash2 } from "lucide-react";
+import { Badge, Button, Drawer, EmptyState, Field, PageHeader, SearchField, Select, TableShell, TableToolbar, TD_CLASS, TextArea, TextInput, TH_CLASS } from "@/components/AdminUi";
 
 export type LeadStatus = "NEW" | "CONTACTED" | "QUALIFIED" | "CONVERTED" | "CLOSED";
 
@@ -18,6 +19,14 @@ export interface ContactLead {
 }
 
 const LEAD_STATUSES: LeadStatus[] = ["NEW", "CONTACTED", "QUALIFIED", "CONVERTED", "CLOSED"];
+
+const LEAD_STATUS_TONES: Record<LeadStatus, "info" | "warning" | "accent" | "success" | "neutral"> = {
+  NEW: "info",
+  CONTACTED: "warning",
+  QUALIFIED: "accent",
+  CONVERTED: "success",
+  CLOSED: "neutral",
+};
 
 function formatLeadDate(value: string): string {
   return new Date(value).toLocaleString("en-IN", {
@@ -44,9 +53,10 @@ export function ContactLeadsPanel({
 }) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<ContactLead | null>(null);
   const [draft, setDraft] = useState<Partial<ContactLead>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const filteredLeads = useMemo(() => {
@@ -65,7 +75,7 @@ export function ContactLeadsPanel({
   }, [leads, query, statusFilter]);
 
   function beginEdit(lead: ContactLead) {
-    setEditingId(lead.id);
+    setEditing(lead);
     setDraft({
       customer_name: lead.customer_name,
       phone: lead.phone,
@@ -76,12 +86,11 @@ export function ContactLeadsPanel({
     setActionError(null);
   }
 
-  async function updateLead(id: string, updates: Partial<ContactLead>) {
-    setBusyId(id);
+  async function updateStatus(lead: ContactLead, status: LeadStatus) {
+    setBusyId(lead.id);
     setActionError(null);
     try {
-      await onUpdate(id, updates);
-      if (editingId === id && updates.customer_name !== undefined) setEditingId(null);
+      await onUpdate(lead.id, { status });
     } catch (caught) {
       setActionError(caught instanceof Error ? caught.message : "The lead could not be updated.");
     } finally {
@@ -89,8 +98,22 @@ export function ContactLeadsPanel({
     }
   }
 
+  async function saveDraft() {
+    if (!editing) return;
+    setSaving(true);
+    setActionError(null);
+    try {
+      await onUpdate(editing.id, draft);
+      setEditing(null);
+    } catch (caught) {
+      setActionError(caught instanceof Error ? caught.message : "The lead could not be updated.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function deleteLead(lead: ContactLead) {
-    if (!window.confirm(`Delete the enquiry from ${lead.customer_name}? This cannot be undone.`)) return;
+    if (!window.confirm("Delete the enquiry from " + lead.customer_name + "? This cannot be undone.")) return;
     setBusyId(lead.id);
     setActionError(null);
     try {
@@ -104,177 +127,174 @@ export function ContactLeadsPanel({
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-bold text-[var(--jt-green)]">Website enquiries</p>
-          <h2 className="mt-1 text-2xl font-black">Lead management</h2>
-          <p className="mt-1 text-sm text-[var(--jt-muted)]">{leads.length} total enquiries</p>
-        </div>
-        <div className="grid gap-2 sm:grid-cols-[minmax(14rem,1fr)_12rem]">
-          <label className="relative">
-            <span className="sr-only">Search leads</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--jt-muted)]" />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search name, phone, service…"
-              className="min-h-11 w-full rounded-xl border border-[var(--jt-line)] bg-white pl-9 pr-3 text-sm"
-            />
-          </label>
-          <label>
-            <span className="sr-only">Filter by lead status</span>
-            <select
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-              className="min-h-11 w-full rounded-xl border border-[var(--jt-line)] bg-white px-3 text-sm font-semibold"
-            >
-              <option value="ALL">All statuses</option>
-              {LEAD_STATUSES.map((status) => <option key={status} value={status}>{statusName(status)}</option>)}
-            </select>
-          </label>
-        </div>
-      </div>
+      <PageHeader
+        title="Leads"
+        description="Enquiries submitted through the website contact form."
+        actions={<Badge tone="neutral">{leads.length + (leads.length === 1 ? " lead" : " leads")}</Badge>}
+      />
 
-      {actionError && (
-        <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
-          {actionError}
-        </p>
-      )}
+      {actionError ? (
+        <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">{actionError}</p>
+      ) : null}
 
-      <div className="space-y-3">
-        {filteredLeads.map((lead) => {
-          const isEditing = editingId === lead.id;
-          const isBusy = busyId === lead.id;
-          return (
-            <article key={lead.id} className="rounded-2xl border border-[var(--jt-line)] bg-white p-4 sm:p-5">
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <h3 className="text-base font-black">{lead.customer_name}</h3>
-                    <span className="text-xs font-semibold text-[var(--jt-muted)]">{formatLeadDate(lead.submitted_at)}</span>
+      <TableShell>
+        <TableToolbar>
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            placeholder="Search name, phone, service or message"
+            ariaLabel="Search leads"
+            className="w-full sm:max-w-sm"
+          />
+          <Select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by lead status" className="w-full sm:w-40">
+            <option value="ALL">All statuses</option>
+            {LEAD_STATUSES.map((status) => <option key={status} value={status}>{statusName(status)}</option>)}
+          </Select>
+        </TableToolbar>
+
+        {filteredLeads.length === 0 ? (
+          <EmptyState
+            icon={Inbox}
+            title={leads.length ? "No leads match these filters" : "No enquiries yet"}
+            description={leads.length ? "Try a different search or status filter." : "New website enquiries will appear here."}
+          />
+        ) : (
+          <>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full border-collapse">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th className={TH_CLASS}>Lead</th>
+                    <th className={TH_CLASS}>Contact</th>
+                    <th className={TH_CLASS}>Service interest</th>
+                    <th className={TH_CLASS}>Status</th>
+                    <th className={TH_CLASS}>Received</th>
+                    <th className={TH_CLASS + " text-right"}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredLeads.map((lead) => (
+                    <tr key={lead.id} id={"lead-" + lead.id} data-focus-key={"lead-" + lead.id} className="border-t border-[var(--admin-line)] hover:bg-slate-50/60">
+                      <td className={TD_CLASS}>
+                        <p className="font-medium">{lead.customer_name}</p>
+                        <p className="mt-0.5 max-w-xs truncate text-xs text-[var(--admin-muted)]">{lead.message}</p>
+                      </td>
+                      <td className={TD_CLASS}>
+                        <a href={"tel:" + lead.phone} className="font-medium text-[var(--admin-accent)] hover:underline">{lead.phone}</a>
+                        <p className="mt-0.5 max-w-[200px] truncate text-xs text-[var(--admin-muted)]">{lead.email || "No email"}</p>
+                      </td>
+                      <td className={TD_CLASS}>
+                        <span className="line-clamp-2 max-w-[220px]">{lead.service_interest}</span>
+                      </td>
+                      <td className={TD_CLASS}>
+                        <Select
+                          value={lead.status}
+                          disabled={busyId === lead.id}
+                          aria-label={"Status for " + lead.customer_name}
+                          onChange={(event) => void updateStatus(lead, event.target.value as LeadStatus)}
+                          className="h-8 w-32 text-xs"
+                        >
+                          {LEAD_STATUSES.map((status) => <option key={status} value={status}>{statusName(status)}</option>)}
+                        </Select>
+                      </td>
+                      <td className={TD_CLASS + " whitespace-nowrap text-xs text-[var(--admin-muted)]"}>{formatLeadDate(lead.submitted_at)}</td>
+                      <td className={TD_CLASS}>
+                        <div className="flex items-center justify-end gap-1">
+                          <Button variant="ghost" size="sm" disabled={busyId === lead.id} onClick={() => beginEdit(lead)}>
+                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit
+                          </Button>
+                          <Button variant="ghost" size="sm" disabled={busyId === lead.id} onClick={() => void deleteLead(lead)} className="text-rose-600 hover:bg-rose-50 hover:text-rose-700">
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Delete
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="divide-y divide-[var(--admin-line)] md:hidden">
+              {filteredLeads.map((lead) => (
+                <div key={lead.id} id={"lead-mobile-" + lead.id} data-focus-key={"lead-" + lead.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium">{lead.customer_name}</p>
+                      <p className="mt-0.5 text-xs text-[var(--admin-muted)]">{formatLeadDate(lead.submitted_at)}</p>
+                    </div>
+                    <Badge tone={LEAD_STATUS_TONES[lead.status]}>{statusName(lead.status)}</Badge>
                   </div>
-                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[var(--jt-muted)]">
-                    <a href={`tel:${lead.phone}`} className="font-semibold text-[var(--jt-green)] hover:underline">{lead.phone}</a>
-                    {lead.email ? <a href={`mailto:${lead.email}`} className="break-all hover:underline">{lead.email}</a> : <span>Email not provided</span>}
+                  <div className="space-y-1 text-sm">
+                    <p className="font-medium text-[var(--admin-accent)]">{lead.phone}</p>
+                    <p className="break-all text-xs text-[var(--admin-muted)]">{lead.email || "No email"}</p>
+                    <p className="text-xs font-medium text-[var(--admin-ink)]">{lead.service_interest}</p>
+                    <p className="line-clamp-2 text-xs leading-5 text-[var(--admin-muted)]">{lead.message}</p>
                   </div>
-                  <p className="mt-3 text-xs font-extrabold uppercase tracking-wide text-[var(--jt-green)]">{lead.service_interest}</p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700">{lead.message}</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                  <label>
-                    <span className="sr-only">Status for {lead.customer_name}</span>
-                    <select
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Select
                       value={lead.status}
-                      disabled={isBusy}
-                      onChange={(event) => void updateLead(lead.id, { status: event.target.value as LeadStatus })}
-                      className="min-h-10 rounded-xl border border-[var(--jt-line)] bg-white px-3 text-sm font-bold text-[var(--jt-green-dark)] disabled:opacity-60"
+                      disabled={busyId === lead.id}
+                      aria-label={"Status for " + lead.customer_name}
+                      onChange={(event) => void updateStatus(lead, event.target.value as LeadStatus)}
+                      className="h-8 w-32 text-xs"
                     >
                       {LEAD_STATUSES.map((status) => <option key={status} value={status}>{statusName(status)}</option>)}
-                    </select>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => isEditing ? setEditingId(null) : beginEdit(lead)}
-                    disabled={isBusy}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--jt-line)] px-3 text-sm font-bold text-[var(--jt-green-dark)] hover:bg-[var(--jt-surface)] disabled:opacity-50"
-                  >
-                    {isEditing ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
-                    {isEditing ? "Cancel" : "Edit"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void deleteLead(lead)}
-                    disabled={isBusy}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-200 px-3 text-sm font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
-                  >
-                    <Trash2 className="h-4 w-4" /> Delete
-                  </button>
-                </div>
-              </div>
-
-              {isEditing && (
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void updateLead(lead.id, draft);
-                  }}
-                  className="mt-5 grid gap-3 border-t border-[var(--jt-line)] pt-4 sm:grid-cols-2"
-                >
-                  <label className="text-xs font-bold text-[var(--jt-muted)]">
-                    Customer name
-                    <input
-                      required
-                      maxLength={120}
-                      value={draft.customer_name || ""}
-                      onChange={(event) => setDraft({ ...draft, customer_name: event.target.value })}
-                      className="mt-1 min-h-10 w-full rounded-xl border border-[var(--jt-line)] px-3 text-sm font-normal text-[var(--jt-ink)]"
-                    />
-                  </label>
-                  <label className="text-xs font-bold text-[var(--jt-muted)]">
-                    Phone
-                    <input
-                      required
-                      inputMode="numeric"
-                      maxLength={15}
-                      value={draft.phone || ""}
-                      onChange={(event) => setDraft({ ...draft, phone: event.target.value.replace(/\D/g, "").slice(0, 15) })}
-                      className="mt-1 min-h-10 w-full rounded-xl border border-[var(--jt-line)] px-3 text-sm font-normal text-[var(--jt-ink)]"
-                    />
-                  </label>
-                  <label className="text-xs font-bold text-[var(--jt-muted)]">
-                    Email
-                    <input
-                      type="email"
-                      maxLength={254}
-                      value={draft.email || ""}
-                      onChange={(event) => setDraft({ ...draft, email: event.target.value })}
-                      className="mt-1 min-h-10 w-full rounded-xl border border-[var(--jt-line)] px-3 text-sm font-normal text-[var(--jt-ink)]"
-                    />
-                  </label>
-                  <label className="text-xs font-bold text-[var(--jt-muted)]">
-                    Service interest
-                    <input
-                      required
-                      maxLength={200}
-                      value={draft.service_interest || ""}
-                      onChange={(event) => setDraft({ ...draft, service_interest: event.target.value })}
-                      className="mt-1 min-h-10 w-full rounded-xl border border-[var(--jt-line)] px-3 text-sm font-normal text-[var(--jt-ink)]"
-                    />
-                  </label>
-                  <label className="text-xs font-bold text-[var(--jt-muted)] sm:col-span-2">
-                    Message
-                    <textarea
-                      required
-                      maxLength={5000}
-                      rows={3}
-                      value={draft.message || ""}
-                      onChange={(event) => setDraft({ ...draft, message: event.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[var(--jt-line)] px-3 py-2 text-sm font-normal text-[var(--jt-ink)]"
-                    />
-                  </label>
-                  <div className="flex flex-wrap gap-2 sm:col-span-2">
-                    <button
-                      type="submit"
-                      disabled={isBusy}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--jt-green)] px-4 text-sm font-bold text-white disabled:opacity-50"
-                    >
-                      <Check className="h-4 w-4" /> {isBusy ? "Saving…" : "Save changes"}
-                    </button>
-                    <button type="button" onClick={() => setEditingId(null)} className="min-h-10 rounded-full border border-[var(--jt-line)] px-4 text-sm font-bold">
-                      Cancel
-                    </button>
+                    </Select>
+                    <Button variant="secondary" size="sm" onClick={() => beginEdit(lead)}>
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit
+                    </Button>
+                    <Button variant="danger" size="sm" onClick={() => void deleteLead(lead)}>
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Delete
+                    </Button>
                   </div>
-                </form>
-              )}
-            </article>
-          );
-        })}
-        {filteredLeads.length === 0 && (
-          <div className="rounded-2xl border border-[var(--jt-line)] bg-white px-5 py-12 text-center text-sm font-semibold text-[var(--jt-muted)]">
-            {leads.length ? "No leads match your search and status filter." : "No website enquiries have been received yet."}
-          </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
-      </div>
+      </TableShell>
+
+      <Drawer
+        open={Boolean(editing)}
+        onClose={() => setEditing(null)}
+        title="Edit lead"
+        description={editing ? "Update the enquiry details for " + editing.customer_name + "." : undefined}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setEditing(null)} disabled={saving}>Cancel</Button>
+            <Button variant="primary" onClick={() => void saveDraft()} disabled={saving || !editing}>
+              {saving ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
+              {saving ? "Saving…" : "Save changes"}
+            </Button>
+          </>
+        }
+      >
+        {actionError ? <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700">{actionError}</p> : null}
+        <div className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Customer name">
+              <TextInput required maxLength={120} value={draft.customer_name || ""} onChange={(event) => setDraft({ ...draft, customer_name: event.target.value })} />
+            </Field>
+            <Field label="Phone">
+              <TextInput required inputMode="numeric" maxLength={15} value={draft.phone || ""} onChange={(event) => setDraft({ ...draft, phone: event.target.value.replace(/\D/g, "").slice(0, 15) })} />
+            </Field>
+          </div>
+          <Field label="Email">
+            <TextInput type="email" maxLength={254} value={draft.email || ""} onChange={(event) => setDraft({ ...draft, email: event.target.value })} />
+          </Field>
+          <Field label="Service interest">
+            <TextInput required maxLength={200} value={draft.service_interest || ""} onChange={(event) => setDraft({ ...draft, service_interest: event.target.value })} />
+          </Field>
+          <Field label="Message">
+            <TextArea required maxLength={5000} rows={5} value={draft.message || ""} onChange={(event) => setDraft({ ...draft, message: event.target.value })} />
+          </Field>
+          <Field label="Status">
+            <Select value={draft.status || editing?.status || "NEW"} onChange={(event) => setDraft({ ...draft, status: event.target.value as LeadStatus })}>
+              {LEAD_STATUSES.map((status) => <option key={status} value={status}>{statusName(status)}</option>)}
+            </Select>
+          </Field>
+        </div>
+      </Drawer>
     </section>
   );
 }

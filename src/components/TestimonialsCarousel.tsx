@@ -8,9 +8,12 @@ import type { ClientTestimonial } from "@/lib/testimonials";
 export function TestimonialsCarousel({ reviews }: { reviews?: ClientTestimonial[] }) {
   const testimonials = reviews ?? [];
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const pausedRef = useRef(false);
-  const resumeTimerRef = useRef<number | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [selection, setSelection] = useState({ source: reviews, index: 0 });
+  const activeIndex = selection.source === reviews ? selection.index : 0;
+
+  useEffect(() => {
+    trackRef.current?.scrollTo({ left: 0, behavior: "auto" });
+  }, [reviews]);
 
   const scrollToIndex = (index: number) => {
     const el = trackRef.current;
@@ -18,55 +21,7 @@ export function TestimonialsCarousel({ reviews }: { reviews?: ClientTestimonial[
     const child = el.children[index] as HTMLElement | undefined;
     if (!child) return;
     el.scrollTo({ left: child.offsetLeft, behavior: "smooth" });
-    setActiveIndex(index);
-  };
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (pausedRef.current) return;
-      const el = trackRef.current;
-      if (!el || el.children.length === 0) return;
-
-      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 12;
-      if (atEnd) {
-        el.scrollTo({ left: 0, behavior: "smooth" });
-        setActiveIndex(0);
-        return;
-      }
-
-      const firstCard = el.children[0] as HTMLElement;
-      const step = firstCard.offsetWidth + 16;
-      const nextLeft = el.scrollLeft + step;
-      el.scrollTo({ left: nextLeft, behavior: "smooth" });
-      const nextIdx = Math.min(
-        testimonials.length - 1,
-        Math.round(nextLeft / Math.max(1, step))
-      );
-      setActiveIndex(nextIdx);
-    }, 3000);
-
-    return () => {
-      window.clearInterval(timer);
-      if (resumeTimerRef.current) {
-        window.clearTimeout(resumeTimerRef.current);
-      }
-    };
-  }, [testimonials.length]);
-
-  const handleTouchPause = () => {
-    pausedRef.current = true;
-    if (resumeTimerRef.current) {
-      window.clearTimeout(resumeTimerRef.current);
-    }
-  };
-
-  const handleTouchResume = () => {
-    if (resumeTimerRef.current) {
-      window.clearTimeout(resumeTimerRef.current);
-    }
-    resumeTimerRef.current = window.setTimeout(() => {
-      pausedRef.current = false;
-    }, 3500);
+    setSelection({ source: reviews, index });
   };
 
   const handleScrollSync = () => {
@@ -78,22 +33,14 @@ export function TestimonialsCarousel({ reviews }: { reviews?: ClientTestimonial[
       testimonials.length - 1,
       Math.max(0, Math.round(el.scrollLeft / Math.max(1, step)))
     );
-    setActiveIndex(idx);
+    setSelection({ source: reviews, index: idx });
   };
 
   return (
-    <div
-      className="space-y-4"
-      onMouseEnter={handleTouchPause}
-      onMouseLeave={() => {
-        pausedRef.current = false;
-      }}
-      onTouchStart={handleTouchPause}
-      onTouchEnd={handleTouchResume}
-    >
+    <div className="space-y-4">
       {testimonials.length === 0 && (
         <p className="rounded-2xl border border-emerald-100 bg-white px-5 py-8 text-center text-sm font-semibold text-slate-500">
-          No featured customer reviews are available yet.
+          No active customer reviews are available yet.
         </p>
       )}
       <div
@@ -101,9 +48,9 @@ export function TestimonialsCarousel({ reviews }: { reviews?: ClientTestimonial[
         onScroll={handleScrollSync}
         className="relative flex flex-nowrap gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
       >
-        {testimonials.map((t) => (
+        {testimonials.map((t, index) => (
           <article
-            key={t.name}
+            key={t.id || `${t.name}-${index}`}
             className="w-[84%] sm:w-[48%] lg:w-[32%] shrink-0 snap-start rounded-2xl border border-emerald-100 bg-white p-5 shadow-xs flex flex-col justify-between space-y-3"
           >
             <div className="space-y-3">
@@ -154,7 +101,7 @@ export function TestimonialsCarousel({ reviews }: { reviews?: ClientTestimonial[
       {testimonials.length > 1 && <div className="flex items-center justify-center gap-1.5">
         {testimonials.map((t, idx) => (
           <button
-            key={t.name}
+            key={t.id || `${t.name}-${idx}`}
             type="button"
             aria-label={`View testimonial ${idx + 1} by ${t.name}`}
             onClick={() => scrollToIndex(idx)}

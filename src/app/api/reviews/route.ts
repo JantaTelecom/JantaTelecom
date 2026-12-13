@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getFeaturedReviews } from "@/lib/cms";
+import { getPublicReviews } from "@/lib/cms";
 
 export async function GET() {
-  return NextResponse.json({ reviews: await getFeaturedReviews() });
+  return NextResponse.json({ reviews: await getPublicReviews() });
 }
